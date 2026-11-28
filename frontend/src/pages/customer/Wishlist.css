@@ -1,0 +1,835 @@
+/* ==========================================================================
+   WISHLIST PAGE - BLACK, WHITE & GOLD LUXURY EDITION
+   Brand: ÉLAN BOYS SHIRT ATELIER
+   Colors: Obsidian Carbon (#09090b), Pure Silk White (#ffffff),
+           Imperial Metallic Gold (#d4af37), Warm Champagne (#fbf6ea)
+   ========================================================================== */
+
+:root {
+  --wsh-black: #09090b;
+  --wsh-black-card: #141416;
+  --wsh-white: #ffffff;
+  --wsh-subtle: #f8f9fa;
+  --wsh-gold: #d4af37;
+  --wsh-gold-hover: #b89428;
+  --wsh-gold-light: #fef9ed;
+  --wsh-gold-glow: rgba(212, 175, 55, 0.35);
+  --wsh-border: #e4e4e7;
+  --wsh-border-gold: rgba(212, 175, 55, 0.35);
+  --wsh-muted: #71717a;
+  --wsh-danger: #dc2626;
+  --wsh-success: #16a34a;
+  --wsh-radius-sm: 8px;
+  --wsh-radius-md: 14px;
+  --wsh-radius-lg: 20px;
+  --wsh-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.06);
+}
+
+.wsh-luxe-page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 32px auto 90px auto;
+  padding: 0 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color: var(--wsh-black);
+}
+
+/* --------------------------------------------------------------------------
+   Hero Card
+   -------------------------------------------------------------------------- */
+.wsh-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--wsh-black);
+  color: #ffffff;
+  border-radius: var(--wsh-radius-lg);
+  border: 1.5px solid var(--wsh-border-gold);
+  padding: 38px 36px;
+  margin-bottom: 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.wsh-hero-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 280px;
+  height: 100%;
+  background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.wsh-gold-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid var(--wsh-gold);
+  color: var(--wsh-gold);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.wsh-hero-content h1 {
+  font-size: 2.1rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px 0;
+}
+
+.wsh-hero-content p {
+  color: #cbd5e1;
+  font-size: 0.94rem;
+  margin: 0;
+}
+
+.wsh-count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid var(--wsh-gold);
+  color: var(--wsh-gold);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.gold-heart {
+  color: var(--wsh-gold);
+  fill: var(--wsh-gold);
+}
+
+/* --------------------------------------------------------------------------
+   Status Alerts
+   -------------------------------------------------------------------------- */
+.wsh-status-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: var(--wsh-radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.wsh-status-alert.success {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.wsh-status-alert.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.btn-alert-retry {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Empty State
+   -------------------------------------------------------------------------- */
+.wsh-empty-card {
+  text-align: center;
+  padding: 70px 24px;
+  background: #ffffff;
+  border: 2px dashed rgba(212, 175, 55, 0.35);
+  border-radius: var(--wsh-radius-lg);
+  max-width: 580px;
+  margin: 30px auto;
+}
+
+.wsh-empty-crest {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--wsh-black);
+  color: var(--wsh-gold);
+  border: 2px solid var(--wsh-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px auto;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+}
+
+.wsh-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--wsh-gold);
+  margin-bottom: 4px;
+}
+
+.wsh-empty-card h2 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin: 0 0 10px 0;
+}
+
+.wsh-empty-card p {
+  color: var(--wsh-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0 0 26px 0;
+}
+
+.btn-wsh-explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #d4af37 0%, #aa771c 100%);
+  color: #09090b;
+  font-weight: 900;
+  padding: 13px 26px;
+  border-radius: var(--wsh-radius-md);
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   Wishlist Product Grid & Cards
+   -------------------------------------------------------------------------- */
+.wsh-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+
+.wsh-card {
+  background: #ffffff;
+  border: 1px solid var(--wsh-border);
+  border-radius: var(--wsh-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--wsh-shadow);
+  display: flex;
+  flex-direction: column;
+  transition: all 0.22s ease;
+}
+
+.wsh-card:hover {
+  border-color: var(--wsh-border-gold);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.08);
+  transform: translateY(-3px);
+}
+
+/* Card Thumbnail Frame */
+.wsh-thumb-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  background: #f4f4f5;
+  overflow: hidden;
+}
+
+.wsh-image-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wsh-thumb-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.wsh-card:hover .wsh-thumb-frame img {
+  transform: scale(1.04);
+}
+
+.wsh-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--wsh-muted);
+}
+
+.wsh-badges-cluster {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 2;
+}
+
+.wsh-badge {
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+}
+
+.wsh-badge.sale {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.wsh-badge.out {
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+}
+
+.wsh-remove-float-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--wsh-border);
+  color: var(--wsh-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: all 0.15s ease;
+}
+
+.wsh-remove-float-btn:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: var(--wsh-danger);
+}
+
+/* Card Body */
+.wsh-card-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.wsh-category-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--wsh-gold);
+  margin-bottom: 4px;
+}
+
+.wsh-title-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.wsh-card-body h3 {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--wsh-black);
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+}
+
+.wsh-title-link:hover h3 {
+  color: var(--wsh-gold);
+}
+
+/* Pricing */
+.wsh-price-deck {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wsh-price-deck .current-price {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--wsh-black);
+}
+
+.wsh-price-deck .original-price {
+  font-size: 0.88rem;
+  color: var(--wsh-muted);
+}
+
+/* Stock Status */
+.wsh-stock-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--wsh-muted);
+  margin-bottom: 12px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-dot.available { background: var(--wsh-success); }
+.status-dot.unavailable { background: var(--wsh-danger); }
+
+/* Size Selector */
+.wsh-size-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.wsh-size-control label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--wsh-black);
+}
+
+.wsh-size-control select {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid var(--wsh-border);
+  border-radius: var(--wsh-radius-sm);
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--wsh-black);
+  outline: none;
+  cursor: pointer;
+}
+
+.wsh-size-control select:focus {
+  border-color: var(--wsh-gold);
+}
+
+/* Actions */
+.wsh-actions-cluster {
+  margin-top: auto;
+  margin-bottom: 10px;
+}
+
+.btn-wsh-add-bag {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--wsh-black);
+  color: var(--wsh-gold);
+  border: 1px solid var(--wsh-gold);
+  padding: 11px 18px;
+  border-radius: var(--wsh-radius-sm);
+  font-size: 0.86rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-wsh-add-bag:hover:not(:disabled) {
+  background: var(--wsh-gold);
+  color: #09090b;
+}
+
+.btn-wsh-add-bag:disabled {
+  background: #f4f4f5;
+  border-color: #e4e4e7;
+  color: #a1a1aa;
+  cursor: not-allowed;
+}
+
+.wsh-inspect-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--wsh-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.wsh-inspect-link:hover {
+  color: var(--wsh-gold);
+}
+
+/* --------------------------------------------------------------------------
+   Bottom Card
+   -------------------------------------------------------------------------- */
+.wsh-bottom-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--wsh-subtle);
+  border: 1px solid var(--wsh-border);
+  border-radius: var(--wsh-radius-lg);
+  padding: 30px 36px;
+  margin-top: 50px;
+}
+
+.wsh-bottom-card h2 {
+  font-size: 1.35rem;
+  font-weight: 900;
+  margin: 2px 0 4px 0;
+}
+
+.wsh-bottom-card p {
+  color: var(--wsh-muted);
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+.btn-wsh-bottom-shop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--wsh-black);
+  color: var(--wsh-gold);
+  border: 1px solid var(--wsh-gold);
+  padding: 11px 22px;
+  border-radius: var(--wsh-radius-sm);
+  font-weight: 800;
+  font-size: 0.86rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.btn-wsh-bottom-shop:hover {
+  background: var(--wsh-gold);
+  color: #09090b;
+}
+
+/* --------------------------------------------------------------------------
+   DIALOG MODALS (CONFIRM REMOVAL & ADD TO BAG SUCCESS)
+   -------------------------------------------------------------------------- */
+.wsh-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: wshFadeIn 0.2s ease-out;
+}
+
+@keyframes wshFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.wsh-dialog-modal {
+  background: #ffffff;
+  border-radius: var(--wsh-radius-lg);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  width: 100%;
+  position: relative;
+  text-align: center;
+  border: 1.5px solid var(--wsh-border-gold);
+  animation: wshPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.wsh-dialog-modal:focus {
+  outline: none;
+}
+
+@keyframes wshPopIn {
+  from { opacity: 0; transform: scale(0.92) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.dialog-close-corner {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #f4f4f5;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--wsh-muted);
+}
+
+.dialog-close-corner:hover {
+  background: #e4e4e7;
+  color: var(--wsh-black);
+}
+
+.dialog-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--wsh-gold);
+  margin-bottom: 4px;
+}
+
+/* 1. Remove Modal */
+.remove-modal {
+  max-width: 440px;
+  padding: 34px 28px;
+}
+
+.dialog-alert-crest {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: var(--wsh-danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px auto;
+}
+
+.remove-modal h2 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  margin: 0 0 10px 0;
+}
+
+.dialog-copy {
+  font-size: 0.92rem;
+  color: var(--wsh-muted);
+  line-height: 1.5;
+  margin: 0 0 24px 0;
+}
+
+.dialog-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-dialog-back {
+  flex: 1;
+  background: #f4f4f5;
+  border: none;
+  color: var(--wsh-black);
+  padding: 12px 18px;
+  border-radius: var(--wsh-radius-sm);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.btn-dialog-back:hover {
+  background: #e4e4e7;
+}
+
+.btn-dialog-destructive {
+  flex: 1.2;
+  background: var(--wsh-danger);
+  border: none;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: var(--wsh-radius-sm);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+}
+
+.btn-dialog-destructive:hover {
+  background: #b91c1c;
+}
+
+/* 2. Added to Bag Success Modal */
+.bag-success-modal {
+  max-width: 440px;
+  padding: 34px 28px;
+}
+
+.success-crest {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #f0fdf4;
+  color: #16a34a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px auto;
+}
+
+.bag-success-modal h2 {
+  font-size: 1.45rem;
+  font-weight: 900;
+  margin: 2px 0 18px 0;
+}
+
+.bag-preview-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--wsh-subtle);
+  border: 1px solid var(--wsh-border);
+  padding: 12px 16px;
+  border-radius: var(--wsh-radius-sm);
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.bag-preview-thumb {
+  width: 52px;
+  height: 58px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e4e4e7;
+  flex-shrink: 0;
+}
+
+.bag-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bag-preview-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.bag-preview-info strong {
+  font-size: 0.94rem;
+  color: var(--wsh-black);
+}
+
+.bag-preview-size {
+  font-size: 0.78rem;
+  color: var(--wsh-muted);
+}
+
+.bag-preview-price {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: var(--wsh-black);
+}
+
+.btn-dialog-checkout {
+  flex: 1.3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #d4af37 0%, #aa771c 100%);
+  color: #09090b;
+  border: none;
+  padding: 12px 18px;
+  border-radius: var(--wsh-radius-sm);
+  font-size: 0.88rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   Focus Visible Rings & Spinners
+   -------------------------------------------------------------------------- */
+.btn-wsh-add-bag:focus-visible,
+.btn-wsh-explore:focus-visible,
+.btn-wsh-bottom-shop:focus-visible,
+.btn-dialog-destructive:focus-visible,
+.btn-dialog-checkout:focus-visible,
+.wsh-remove-float-btn:focus-visible,
+.wsh-size-control select:focus-visible {
+  outline: 2px solid var(--wsh-gold) !important;
+  outline-offset: 3px !important;
+}
+
+.spinning {
+  animation: wshSpin 0.8s linear infinite;
+}
+
+@keyframes wshSpin {
+  to { transform: rotate(360deg); }
+}
+
+.wsh-loading-wrap {
+  text-align: center;
+  padding: 120px 20px;
+}
+
+.wsh-gold-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3.5px solid #e4e4e7;
+  border-top-color: var(--wsh-gold);
+  border-radius: 50%;
+  animation: wshSpin 0.8s linear infinite;
+  margin: 0 auto 16px auto;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+  .wsh-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .wsh-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 26px 20px;
+  }
+
+  .wsh-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wsh-bottom-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 20px;
+  }
+
+  .btn-wsh-bottom-shop {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}

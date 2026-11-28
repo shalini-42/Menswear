@@ -1,0 +1,772 @@
+/* ==========================================================================
+   CUSTOMER NAVBAR - BLACK, WHITE & GOLD LUXURY EDITION
+   Brand: ÉLAN BOYS SHIRT ATELIER
+   Colors: Obsidian Carbon (#09090b), Pure Silk White (#ffffff),
+           Imperial Metallic Gold (#d4af37), Warm Champagne (#fbf6ea)
+   ========================================================================== */
+
+:root {
+  --lx-black: #09090b;
+  --lx-black-card: #141416;
+  --lx-white: #ffffff;
+  --lx-offwhite: #f8f9fa;
+  --lx-gold: #d4af37;
+  --lx-gold-hover: #b89428;
+  --lx-gold-light: #fef8eb;
+  --lx-gold-glow: rgba(212, 175, 55, 0.35);
+  --lx-border: #e4e4e7;
+  --lx-border-gold: rgba(212, 175, 55, 0.4);
+  --lx-muted: #71717a;
+  --lx-danger: #dc2626;
+  --lx-height: 74px;
+  --lx-radius-sm: 8px;
+  --lx-radius-md: 14px;
+  --lx-radius-lg: 20px;
+  --lx-shadow: 0 4px 25px -3px rgba(0, 0, 0, 0.07);
+}
+
+.luxe-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: var(--lx-white);
+  box-shadow: var(--lx-shadow);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   Top Luxury Ticker Bar
+   -------------------------------------------------------------------------- */
+.luxe-top-ticker {
+  background: var(--lx-black);
+  color: #ffffff;
+  font-size: 0.76rem;
+  padding: 8px 20px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.luxe-ticker-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ticker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--lx-gold);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+}
+
+.luxe-top-ticker p {
+  margin: 0;
+  letter-spacing: 0.03em;
+  color: #d4d4d8;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   Main Navigation Bar
+   -------------------------------------------------------------------------- */
+.luxe-navbar-main {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--lx-border);
+}
+
+.luxe-navbar-inner {
+  max-width: 1280px;
+  height: var(--lx-height);
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+/* Brand Lockup */
+.luxe-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.luxe-brand-logo:hover {
+  transform: translateY(-1px);
+}
+
+.luxe-crest-wrap {
+  width: 44px;
+  height: 44px;
+  background: var(--lx-black);
+  color: var(--lx-gold);
+  border: 1.5px solid var(--lx-gold);
+  border-radius: var(--lx-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
+}
+
+.crest-icon {
+  stroke-width: 1.8;
+}
+
+.luxe-brand-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.luxe-brand-name {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--lx-black);
+}
+
+.luxe-brand-tagline {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--lx-gold);
+  margin-top: 3px;
+}
+
+/* Desktop Links */
+.luxe-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.luxe-nav-item {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: #3f3f46;
+  position: relative;
+  padding: 8px 0;
+  transition: color 0.15s ease;
+}
+
+.luxe-nav-item:hover,
+.luxe-nav-item.active {
+  color: var(--lx-black);
+}
+
+.luxe-nav-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: var(--lx-gold);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px var(--lx-gold-glow);
+}
+
+.luxe-nav-item.admin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--lx-offwhite);
+  border: 1px solid var(--lx-border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+}
+
+.luxe-nav-item.admin-pill.active {
+  border-color: var(--lx-gold);
+  color: var(--lx-gold);
+  background: var(--lx-black);
+}
+
+/* --------------------------------------------------------------------------
+   Action Controls (Wishlist, Account, Cart, Mobile Toggle)
+   -------------------------------------------------------------------------- */
+.luxe-actions-cluster {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.luxe-action-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lx-black);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.luxe-action-btn:hover {
+  background: var(--lx-offwhite);
+  color: var(--lx-gold);
+}
+
+.icon-heart.active {
+  fill: var(--lx-gold);
+  color: var(--lx-gold);
+}
+
+/* Gold Numeric Badge Pill */
+.luxe-gold-pill {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  background: linear-gradient(135deg, #d4af37 0%, #aa771c 100%);
+  color: #09090b;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.4);
+  animation: luxePop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes luxePop {
+  0% { transform: scale(0.5); }
+  75% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* Sign In Button */
+.luxe-signin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--lx-black);
+  color: var(--lx-gold);
+  border: 1px solid var(--lx-gold);
+  padding: 9px 18px;
+  border-radius: var(--lx-radius-sm);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  transition: all 0.15s ease;
+}
+
+.luxe-signin-pill:hover {
+  background: var(--lx-gold);
+  color: var(--lx-black);
+  transform: translateY(-1px);
+}
+
+/* User Account Trigger Button */
+.luxe-account-wrapper {
+  position: relative;
+}
+
+.luxe-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid var(--lx-border);
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.luxe-account-trigger:hover,
+.luxe-account-trigger.is-expanded {
+  border-color: var(--lx-gold);
+  background: var(--lx-gold-light);
+}
+
+.luxe-avatar-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lx-black);
+  color: var(--lx-gold);
+  border: 1px solid var(--lx-gold);
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.luxe-account-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--lx-black);
+  max-width: 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.luxe-chevron {
+  color: var(--lx-muted);
+  transition: transform 0.2s ease;
+}
+
+.luxe-chevron.rotated {
+  transform: rotate(180deg);
+  color: var(--lx-gold);
+}
+
+/* Dropdown Menu (Velvet Black & Gold Card) */
+.luxe-dropdown-card {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 240px;
+  background: var(--lx-black-card);
+  color: #ffffff;
+  border: 1.5px solid var(--lx-border-gold);
+  border-radius: var(--lx-radius-md);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  animation: luxeMenuDrop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1010;
+}
+
+@keyframes luxeMenuDrop {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.luxe-dropdown-header {
+  padding: 16px;
+  background: #09090b;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vip-badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--lx-gold);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.vip-user-title {
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.luxe-dropdown-items {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.luxe-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #d4d4d8;
+  text-decoration: none;
+  border-radius: var(--lx-radius-sm);
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.luxe-menu-link:hover {
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--lx-gold);
+}
+
+.menu-count-gold {
+  margin-left: auto;
+  background: var(--lx-gold);
+  color: #09090b;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.luxe-menu-link.logout-option {
+  color: #f87171;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  margin-top: 4px;
+}
+
+.luxe-menu-link.logout-option:hover {
+  background: rgba(220, 38, 38, 0.15);
+  color: #fca5a5;
+}
+
+/* Mobile Toggle */
+.luxe-mobile-burger {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--lx-black);
+  cursor: pointer;
+  padding: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Slide-out Atelier Drawer
+   -------------------------------------------------------------------------- */
+.luxe-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  justify-content: flex-end;
+  animation: bwgFadeIn 0.2s ease-out;
+}
+
+.luxe-drawer-panel {
+  width: 84%;
+  max-width: 340px;
+  height: 100%;
+  background: #09090b;
+  color: #ffffff;
+  border-left: 1.5px solid var(--lx-border-gold);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  animation: bwgDrawerSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+}
+
+@keyframes bwgDrawerSlide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.luxe-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.drawer-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+}
+
+.drawer-crest {
+  color: var(--lx-gold);
+}
+
+.drawer-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.drawer-close-btn:hover {
+  background: var(--lx-gold);
+  color: #09090b;
+}
+
+.luxe-drawer-userbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #141416;
+  padding: 14px;
+  border-radius: var(--lx-radius-md);
+  margin-bottom: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.drawer-subtext {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--lx-gold);
+  font-weight: 700;
+}
+
+.luxe-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.drawer-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: #d4d4d8;
+  border-radius: var(--lx-radius-sm);
+  transition: all 0.15s ease;
+}
+
+.drawer-nav-item:hover,
+.drawer-nav-item.active {
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--lx-gold);
+}
+
+.luxe-drawer-bottom {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.drawer-logout-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: rgba(220, 38, 38, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  border-radius: var(--lx-radius-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.drawer-signin-gold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #d4af37 0%, #aa771c 100%);
+  color: #09090b;
+  text-decoration: none;
+  border-radius: var(--lx-radius-sm);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+/* --------------------------------------------------------------------------
+   DIALOG MESSAGE BOX (SIGN OUT CONFIRMATION MODAL)
+   -------------------------------------------------------------------------- */
+.luxe-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 9, 11, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: bwgFadeIn 0.18s ease-out;
+}
+
+.luxe-dialog-box {
+  background: #ffffff;
+  border-radius: var(--lx-radius-lg);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+  width: 100%;
+  max-width: 440px;
+  padding: 34px 30px;
+  text-align: center;
+  border: 1.5px solid var(--lx-border-gold);
+  animation: luxeDialogPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes luxeDialogPop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.luxe-dialog-crest {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #09090b;
+  color: var(--lx-gold);
+  border: 1.5px solid var(--lx-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px auto;
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.3);
+}
+
+.luxe-dialog-box h3 {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--lx-black);
+  margin: 0 0 10px 0;
+  letter-spacing: -0.01em;
+}
+
+.luxe-dialog-paragraph {
+  font-size: 0.92rem;
+  color: var(--lx-muted);
+  line-height: 1.55;
+  margin: 0 0 26px 0;
+}
+
+.luxe-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.luxe-btn-dismiss {
+  flex: 1;
+  background: #f4f4f5;
+  border: none;
+  color: var(--lx-black);
+  padding: 12px 18px;
+  border-radius: var(--lx-radius-sm);
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.luxe-btn-dismiss:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+
+.luxe-btn-confirm-gold {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--lx-black);
+  border: 1.5px solid var(--lx-gold);
+  color: var(--lx-gold);
+  padding: 12px 18px;
+  border-radius: var(--lx-radius-sm);
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: all 0.15s ease;
+}
+
+.luxe-btn-confirm-gold:hover:not(:disabled) {
+  background: var(--lx-gold);
+  color: var(--lx-black);
+  transform: translateY(-1px);
+}
+
+.luxe-btn-confirm-gold:disabled,
+.luxe-btn-dismiss:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+  .luxe-nav-links {
+    display: none;
+  }
+
+  .luxe-mobile-burger {
+    display: flex;
+  }
+}
+
+@media (max-width: 600px) {
+  .luxe-navbar-inner {
+    padding: 0 16px;
+    height: 66px;
+  }
+
+  .luxe-top-ticker {
+    font-size: 0.72rem;
+    padding: 6px 12px;
+  }
+
+  .luxe-crest-wrap {
+    width: 38px;
+    height: 38px;
+  }
+
+  .luxe-brand-name {
+    font-size: 1.25rem;
+  }
+
+  .luxe-account-name {
+    display: none;
+  }
+
+  .luxe-account-trigger {
+    padding: 4px;
+    border-radius: 50%;
+  }
+
+  .luxe-chevron {
+    display: none;
+  }
+}

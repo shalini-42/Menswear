@@ -60,6 +60,8 @@ INSTALLED_APPS = [
     # Third-party apps
     "rest_framework",
     "corsheaders",
+    "cloudinary_storage",
+    "cloudinary",
 
     # Project apps
     "accounts",
@@ -207,7 +209,25 @@ CORS_ALLOWED_ORIGINS = [
 STATIC_URL = "static/"
 
 # MEDIA FILES
-MEDIA_URL = "media/"
+# CLOUDINARY CONFIGURATION
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.environ.get("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET"),
+    "SECURE": True,
+}
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # DEFAULT PRIMARY KEY

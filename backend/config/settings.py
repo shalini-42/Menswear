@@ -26,7 +26,24 @@ SECRET_KEY = 'os.environ["SECRET_KEY"]'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    ".vercel.app",
+]
+
+for host_variable in [
+    "VERCEL_URL",
+    "elan-menswear-backend-sh8ry76y2-shalini-ms-projects-d27ae2ac.vercel.app",
+]:
+    host_value = os.environ.get(host_variable, "")
+
+    if host_value:
+        ALLOWED_HOSTS.extend(
+            host.strip()
+            for host in host_value.split(",")
+            if host.strip()
+        )
 
 
 # Application definition

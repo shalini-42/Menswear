@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -28,6 +27,14 @@ import {
   CreditCard,
   BarChart3,
   Activity,
+  Image as ImageIcon,
+  Search,
+  Filter,
+  ShieldCheck,
+  Eye,
+  ArrowDownRight,
+  Sparkles,
+  ChevronRight
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -57,17 +64,19 @@ import {
 
 import "./AdminDashboard.css";
 
-const items = [
+const navItems = [
+  { name: "Overview", description: "Executive BI dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
   { name: "Categories", description: "Manage product categories", icon: Tags, path: "/admin/categories" },
-  { name: "Subcategories", description: "Organize your collections", icon: Layers, path: "/admin/subcategories" },
-  { name: "Products", description: "Manage products and images", icon: Package, path: "/admin/products" },
-  { name: "Orders", description: "Manage customer orders", icon: ShoppingBag, path: "/admin/orders" },
-  { name: "Customers", description: "View customer accounts", icon: Users, path: "/admin/customers" },
-  { name: "Reviews", description: "Moderate customer feedback", icon: Star, path: "/admin/reviews" },
-  { name: "Settings", description: "Configure your store", icon: Settings, path: "/admin/settings" },
+  { name: "Subcategories", description: "Organize collections", icon: Layers, path: "/admin/subcategories" },
+  { name: "Products", description: "Manage catalog & pricing", icon: Package, path: "/admin/products" },
+  { name: "Product Images", description: "Manage media & galleries", icon: ImageIcon, path: "/admin/product-images" },
+  { name: "Orders", description: "Track & process orders", icon: ShoppingBag, path: "/admin/orders" },
+  { name: "Customers", description: "Client accounts & profiles", icon: Users, path: "/admin/customers" },
+  { name: "Reviews", description: "Moderate client feedback", icon: Star, path: "/admin/reviews" },
+  { name: "Settings", description: "Store preferences & security", icon: Settings, path: "/admin/settings" },
 ];
 
-const CHART_COLORS = ["#c6a75e", "#171717", "#9e8b62", "#b8b1a3", "#ded3b9", "#6d675c"];
+const GOLD_PALETTE = ["#C6A75E", "#171717", "#A88945", "#777777", "#E6D3A0", "#3E382E", "#B8A375"];
 
 const currency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -78,8 +87,6 @@ const currency = (value) =>
 
 const number = (value) =>
   new Intl.NumberFormat("en-IN").format(Number(value) || 0);
-
-const percentage = (value) => `${Number(value || 0).toFixed(1)}%`;
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -92,50 +99,88 @@ const unwrap = (result) =>
   result.status === "fulfilled" ? result.value?.data : null;
 
 const chartTooltipStyle = {
-  border: "1px solid #e7e2d6",
-  borderRadius: "10px",
-  background: "#fff",
-  color: "#171717",
+  backgroundColor: "#0B0B0B",
+  border: "1px solid #C6A75E",
+  borderRadius: "8px",
+  color: "#FFFFFF",
   fontSize: "12px",
+  padding: "10px 14px",
+  boxShadow: "0 10px 25px rgba(0,0,0,0.3)",
 };
 
-function SectionHeading({ eyebrow, title, action }) {
+function SectionHeader({ badge, title, subtitle, action }) {
   return (
-    <div className="ad-analytics-heading">
-      <div>
-        <span className="ad-label">{eyebrow}</span>
+    <div className="elan-section-head">
+      <div className="elan-section-head__text">
+        {badge && <span className="elan-badge">{badge}</span>}
         <h3>{title}</h3>
+        {subtitle && <p>{subtitle}</p>}
       </div>
-      {action}
+      {action && <div className="elan-section-head__action">{action}</div>}
     </div>
   );
 }
 
-function EmptyChart({ message = "No analytics data available yet." }) {
-  return <div className="ad-chart-empty">{message}</div>;
+function EmptyChart({ message = "No data recorded for this section yet." }) {
+  return (
+    <div className="elan-empty-state">
+      <div className="elan-empty-state__icon">
+        <Activity size={22} />
+      </div>
+      <p>{message}</p>
+    </div>
+  );
 }
 
-function MetricCard({ title, value, subtitle, icon: Icon, accent }) {
+function MetricCard({ title, value, subtitle, icon: Icon, accent = "gold", tag }) {
   return (
-    <article className="ad-kpi-card">
-      <div className="ad-kpi-top">
-        <span className="ad-kpi-title">{title}</span>
-        <span className={`ad-kpi-icon ${accent || ""}`}>
-          <Icon size={19} />
+    <div className={`elan-kpi-card elan-kpi-card--${accent}`}>
+      <div className="elan-kpi-card__glow" />
+      <div className="elan-kpi-card__header">
+        <span className="elan-kpi-card__title">{title}</span>
+        <span className="elan-kpi-card__icon">
+          <Icon size={18} strokeWidth={1.8} />
         </span>
       </div>
-      <strong className="ad-kpi-value">{value}</strong>
-      <span className="ad-kpi-subtitle">{subtitle}</span>
-    </article>
+      <div className="elan-kpi-card__body">
+        <strong className="elan-kpi-card__value">{value}</strong>
+        {tag && <span className="elan-kpi-card__tag">{tag}</span>}
+      </div>
+      {subtitle && <span className="elan-kpi-card__subtitle">{subtitle}</span>}
+    </div>
   );
 }
 
 function StatusPill({ value }) {
-  const status = String(value || "unknown").toLowerCase().replaceAll("_", " ");
+  const raw = String(value || "unknown").toLowerCase().replaceAll("_", " ");
+  let variant = "default";
+  if (["delivered", "paid", "approved", "completed", "active"].includes(raw)) variant = "success";
+  else if (["pending", "processing", "shipped"].includes(raw)) variant = "warning";
+  else if (["cancelled", "failed", "unpaid", "out of stock"].includes(raw)) variant = "danger";
+  else if (["low stock"].includes(raw)) variant = "alert";
+
   return (
-    <span className={`ad-status-pill ad-status-${status.replaceAll(" ", "-")}`}>
-      {status}
+    <span className={`elan-status-pill elan-status-pill--${variant}`}>
+      <span className="elan-status-pill__dot" />
+      {raw}
     </span>
+  );
+}
+
+function SkeletonDashboard() {
+  return (
+    <div className="elan-skeleton-container">
+      <div className="elan-skeleton elan-skeleton--bar" style={{ height: "40px", width: "280px" }} />
+      <div className="elan-skeleton-grid">
+        {[...Array(8)].map((_, i) => (
+          <div key={i} className="elan-skeleton elan-skeleton--card" />
+        ))}
+      </div>
+      <div className="elan-skeleton-row">
+        <div className="elan-skeleton elan-skeleton--chart-large" />
+        <div className="elan-skeleton elan-skeleton--chart-small" />
+      </div>
+    </div>
   );
 }
 
@@ -151,6 +196,13 @@ function AdminAnalytics() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  // UI state for chart tab: "daily" vs "monthly"
+  const [salesView, setSalesView] = useState("daily");
+  // Order search/filter
+  const [orderSearch, setOrderSearch] = useState("");
+  const [orderStatusFilter, setOrderStatusFilter] = useState("all");
 
   const loadAnalytics = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
@@ -178,14 +230,15 @@ function AdminAnalytics() {
       };
 
       setAnalytics(next);
+      setLastUpdated(new Date());
 
       if (!next.dashboard) {
-        setError("Dashboard data could not be loaded. Please check your admin login and backend server.");
+        setError("Primary dashboard metrics could not be loaded. Please ensure your admin token is active.");
       } else if (results.some((result) => result.status === "rejected")) {
-        setError("Some analytics sections could not load. The available sections are still displayed.");
+        setError("Some analytics modules were partially unavailable. Loaded sections are rendered below.");
       }
     } catch {
-      setError("Unable to load analytics. Please try again.");
+      setError("Unable to connect to analytics services. Please check network and retry.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -196,6 +249,7 @@ function AdminAnalytics() {
     loadAnalytics();
   }, [loadAnalytics]);
 
+  // Extract raw backend structures safely
   const d = analytics.dashboard || {};
   const revenue = d.revenue || {};
   const ordersSummary = d.orders || {};
@@ -227,8 +281,19 @@ function AdminAnalytics() {
   const orderSummary = orderData.summary || {};
   const reviewSummary = reviewData.summary || {};
 
-  const salesChartData = dailySales.length ? dailySales : monthlySales;
-  const salesDateKey = dailySales.length ? "date" : "month";
+  // Computed values
+  const pendingOrdersCount = ordersSummary.pending ??
+    orderStatuses.find((s) => s.status?.toLowerCase() === "pending")?.count ?? 0;
+  const deliveredOrdersCount = ordersSummary.delivered ??
+    orderStatuses.find((s) => s.status?.toLowerCase() === "delivered")?.count ?? 0;
+  const lowStockCount = stock.low_stock ?? productsSummary.low_stock ?? 0;
+  const aovValue = orderSummary.average_order_value ?? sales.average_order_value ?? 0;
+
+  // Decide sales chart data based on user toggle
+  const hasDaily = dailySales.length > 0;
+  const hasMonthly = monthlySales.length > 0;
+  const activeSalesData = (salesView === "daily" && hasDaily) ? dailySales : (hasMonthly ? monthlySales : dailySales);
+  const salesDateKey = (salesView === "daily" && hasDaily) ? "date" : (hasMonthly ? "month" : "date");
   const salesValueKey = "revenue";
 
   const productChartData = bestProducts.slice(0, 6).map((item) => ({
@@ -251,459 +316,849 @@ function AdminAnalytics() {
     value: Number(item.count || 0),
   }));
 
-  const dateLabel = new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  // Client filtered orders
+  const filteredOrders = useMemo(() => {
+    return recentOrders.filter((order) => {
+      const matchSearch =
+        !orderSearch ||
+        String(order.order_number || order.id || "").toLowerCase().includes(orderSearch.toLowerCase()) ||
+        String(order.full_name || "").toLowerCase().includes(orderSearch.toLowerCase());
+
+      const matchStatus =
+        orderStatusFilter === "all" ||
+        String(order.status || "").toLowerCase() === orderStatusFilter.toLowerCase();
+
+      return matchSearch && matchStatus;
+    });
+  }, [recentOrders, orderSearch, orderStatusFilter]);
+
+  const formattedLastUpdated = lastUpdated
+    ? lastUpdated.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    : "—";
+
+  if (loading) {
+    return (
+      <section className="elan-analytics-wrapper">
+        <div className="elan-loading-banner">
+          <RefreshCw size={18} className="elan-spin" />
+          <span>Synchronizing ÉLAN Business Intelligence data...</span>
+        </div>
+        <SkeletonDashboard />
+      </section>
+    );
+  }
 
   return (
-    <section className="ad-analytics">
-      <div className="ad-analytics-toolbar">
-        <div>
-          <span className="ad-label">BUSINESS INTELLIGENCE</span>
-          <h2>Performance dashboard</h2>
-          <p>Store performance and business insights at a glance.</p>
+    <section className="elan-analytics-wrapper">
+      {/* POWER BI CONTROLS RIBBON */}
+      <div className="elan-bi-toolbar">
+        <div className="elan-bi-toolbar__meta">
+          <div className="elan-bi-live-indicator">
+            <span className="elan-bi-pulse" />
+            <strong>LIVE STORE ANALYTICS</strong>
+          </div>
+          <span className="elan-bi-divider">|</span>
+          <span className="elan-bi-timestamp">Synced at: {formattedLastUpdated}</span>
         </div>
-        <button
-          type="button"
-          className="ad-refresh-btn"
-          onClick={() => loadAnalytics(true)}
-          disabled={loading || refreshing}
-        >
-          <RefreshCw size={16} className={refreshing ? "ad-spin" : ""} />
-          {refreshing ? "Refreshing..." : "Refresh data"}
-        </button>
-      </div>
 
-      <div className="ad-analytics-date">
-        <Activity size={15} />
-        <span>Live store overview</span>
-        <span className="ad-date-divider">/</span>
-        <span>{dateLabel}</span>
+        <div className="elan-bi-toolbar__actions">
+          <button
+            type="button"
+            className="elan-btn elan-btn--ghost"
+            onClick={() => loadAnalytics(true)}
+            disabled={refreshing}
+            title="Refresh analytics data"
+          >
+            <RefreshCw size={15} className={refreshing ? "elan-spin" : ""} />
+            {refreshing ? "Updating..." : "Refresh Intelligence"}
+          </button>
+        </div>
       </div>
 
       {error && (
-        <div className="ad-analytics-alert">
-          <AlertTriangle size={17} />
+        <div className="elan-alert-banner" role="alert">
+          <AlertTriangle size={18} />
           <span>{error}</span>
+          <button type="button" onClick={() => loadAnalytics(true)} className="elan-alert-retry">
+            Retry Now
+          </button>
         </div>
       )}
 
-      {loading ? (
-        <div className="ad-analytics-loading">
-          <span className="ad-loading-spinner" />
-          <p>Preparing your store analytics...</p>
+      {/* 1. EXECUTIVE KPI OVERVIEW (8 CARDS AS REQUESTED) */}
+      <div className="elan-kpi-container">
+        <SectionHeader
+          badge="POWER BI EXECUTIVE SUMMARY"
+          title="Core Store Performance"
+          subtitle="Real-time synchronized key performance indicators"
+        />
+
+        <div className="elan-kpi-grid">
+          <MetricCard
+            title="Total Revenue"
+            value={currency(revenue.all_time ?? revenue.total ?? orderSummary.total_revenue)}
+            subtitle={`This month: ${currency(revenue.this_month)}`}
+            icon={IndianRupee}
+            accent="gold"
+          />
+          <MetricCard
+            title="Total Orders"
+            value={number(ordersSummary.total ?? orderSummary.total_orders)}
+            subtitle={`${number(ordersSummary.today ?? orderSummary.today_orders)} orders recorded today`}
+            icon={ShoppingCart}
+            accent="dark"
+          />
+          <MetricCard
+            title="Total Customers"
+            value={number(customersSummary.total ?? customerSummary.total_customers)}
+            subtitle={`${number(customerSummary.new_customers_this_month)} new registered this month`}
+            icon={UserRound}
+            accent="gold"
+          />
+          <MetricCard
+            title="Total Products"
+            value={number(productsSummary.total ?? stock.total_products)}
+            subtitle={`${number(productsSummary.active ?? stock.active_products)} active in catalog`}
+            icon={Boxes}
+            accent="dark"
+          />
+          <MetricCard
+            title="Pending Orders"
+            value={number(pendingOrdersCount)}
+            subtitle="Orders currently awaiting fulfillment"
+            icon={Clock3}
+            accent="gold"
+          />
+          <MetricCard
+            title="Delivered Orders"
+            value={number(deliveredOrdersCount)}
+            subtitle="Completed & verified shipments"
+            icon={CheckCircle2}
+            accent="dark"
+          />
+          <MetricCard
+            title="Low Stock Products"
+            value={number(lowStockCount)}
+            subtitle={`${number(stock.out_of_stock ?? productsSummary.out_of_stock)} completely out of stock`}
+            icon={AlertTriangle}
+            accent={lowStockCount > 0 ? "gold" : "dark"}
+          />
+          <MetricCard
+            title="Average Order Value"
+            value={currency(aovValue)}
+            subtitle="Estimated average transaction value"
+            icon={TrendingUp}
+            accent="gold"
+          />
         </div>
-      ) : (
-        <>
-          {/* OVERVIEW KPI CARDS */}
-          <SectionHeading eyebrow="EXECUTIVE OVERVIEW" title="Key performance indicators" />
+      </div>
 
-          <div className="ad-kpi-grid">
-            <MetricCard
-              title="Total revenue"
-              value={currency(revenue.all_time)}
-              subtitle={`This month: ${currency(revenue.this_month)}`}
-              icon={IndianRupee}
-              accent="gold"
-            />
-            <MetricCard
-              title="Total orders"
-              value={number(ordersSummary.total)}
-              subtitle={`${number(ordersSummary.today)} orders today`}
-              icon={ShoppingCart}
-              accent="dark"
-            />
-            <MetricCard
-              title="Total customers"
-              value={number(customersSummary.total)}
-              subtitle={`${number(customerSummary.new_customers_this_month)} new this month`}
-              icon={UserRound}
-              accent="gold"
-            />
-            <MetricCard
-              title="Active products"
-              value={number(productsSummary.active)}
-              subtitle={`${number(productsSummary.total)} total products`}
-              icon={Boxes}
-              accent="dark"
-            />
-            <MetricCard
-              title="Average order value"
-              value={currency(orderSummary.average_order_value ?? sales.average_order_value)}
-              subtitle="Average order amount"
-              icon={TrendingUp}
-              accent="gold"
-            />
-            <MetricCard
-              title="Average rating"
-              value={`${Number(reviewSummary.average_rating ?? reviewsSummary.average_rating ?? 0).toFixed(1)} / 5`}
-              subtitle={`${number(reviewSummary.total_reviews ?? reviewsSummary.total)} customer reviews`}
-              icon={Star}
-              accent="dark"
-            />
-          </div>
+      {/* 2. SALES ANALYTICS (POWER BI STYLE) */}
+      <div className="elan-analytics-section" id="sales-intelligence">
+        <SectionHeader
+          badge="FINANCIAL REVENUE"
+          title="Sales Performance & Revenue Trajectory"
+          subtitle="Interactive trajectory of net store revenue"
+          action={
+            <div className="elan-tab-pills">
+              <button
+                type="button"
+                className={`elan-tab-pill ${salesView === "daily" ? "is-active" : ""}`}
+                onClick={() => setSalesView("daily")}
+              >
+                Daily Trend
+              </button>
+              <button
+                type="button"
+                className={`elan-tab-pill ${salesView === "monthly" ? "is-active" : ""}`}
+                onClick={() => setSalesView("monthly")}
+              >
+                Monthly Trend
+              </button>
+            </div>
+          }
+        />
 
-          {/* REVENUE OVERVIEW */}
-          <SectionHeading eyebrow="REVENUE INTELLIGENCE" title="Sales performance" />
-
-          <div className="ad-analytics-grid ad-analytics-grid--sales">
-            <article className="ad-panel ad-panel--large">
-              <div className="ad-panel-heading">
-                <div>
-                  <h3>Revenue trend</h3>
-                  <p>Revenue over the available reporting period</p>
-                </div>
-                <span className="ad-panel-tag">INR</span>
+        <div className="elan-grid-row elan-grid-row--70-30">
+          <article className="elan-panel elan-panel--accent">
+            <div className="elan-panel-header">
+              <div>
+                <h4>{salesView === "daily" ? "Daily Revenue Velocity" : "Monthly Revenue Aggregation"}</h4>
+                <p>Values plotted in Indian Rupees (INR)</p>
               </div>
-              {salesChartData.length ? (
-                <div className="ad-chart">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={salesChartData} margin={{ top: 12, right: 12, left: 0, bottom: 4 }}>
-                      <defs>
-                        <linearGradient id="adRevenueGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#c6a75e" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#c6a75e" stopOpacity={0.02} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#eee9df" vertical={false} />
-                      <XAxis dataKey={salesDateKey} tick={{ fontSize: 11, fill: "#858078" }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: "#858078" }} axisLine={false} tickLine={false} tickFormatter={(v) => `₹${number(v)}`} />
-                      <Tooltip contentStyle={chartTooltipStyle} formatter={(v) => currency(v)} />
-                      <Area type="monotone" dataKey={salesValueKey} stroke="#b28f43" strokeWidth={2.5} fill="url(#adRevenueGradient)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : <EmptyChart message="Sales data will appear here when orders are recorded." />}
-              <div className="ad-revenue-footer">
-                <div><span>Today's revenue</span><strong>{currency(revenue.today)}</strong></div>
-                <div><span>Yesterday</span><strong>{currency(revenue.yesterday)}</strong></div>
-                <div><span>Paid revenue</span><strong>{currency(revenue.paid)}</strong></div>
-              </div>
-            </article>
+              <span className="elan-pill-tag">INR (₹)</span>
+            </div>
 
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div>
-                  <h3>Order status</h3>
-                  <p>Order distribution by status</p>
-                </div>
-                <ShoppingBag size={19} />
-              </div>
-              {orderChartData.length ? (
-                <>
-                  <div className="ad-chart ad-chart--donut">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={orderChartData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={86} paddingAngle={3}>
-                          {orderChartData.map((item, index) => (
-                            <Cell key={item.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip contentStyle={chartTooltipStyle} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="ad-chart-legend">
-                    {orderChartData.map((item, index) => (
-                      <div key={item.name}>
-                        <span><i style={{ background: CHART_COLORS[index % CHART_COLORS.length] }} />{item.name}</span>
-                        <strong>{number(item.value)}</strong>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : <EmptyChart message="No order status data available." />}
-            </article>
-          </div>
+            <div className="elan-chart-canvas">
+              {activeSalesData.length ? (
+                <ResponsiveContainer width="100%" height={320}>
+                  <AreaChart data={activeSalesData} margin={{ top: 12, right: 12, left: 10, bottom: 4 }}>
+                    <defs>
+                      <linearGradient id="elanGoldGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#C6A75E" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#C6A75E" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9E5DC" vertical={false} />
+                    <XAxis
+                      dataKey={salesDateKey}
+                      tick={{ fontSize: 11, fill: "#777777" }}
+                      axisLine={{ stroke: "#E9E5DC" }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: "#777777" }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => `₹${number(v)}`}
+                    />
+                    <Tooltip
+                      contentStyle={chartTooltipStyle}
+                      formatter={(v) => [currency(v), "Revenue"]}
+                      labelFormatter={(label) => `Period: ${label}`}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey={salesValueKey}
+                      stroke="#A88945"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#elanGoldGrad)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyChart message="Sales data will be populated once customer transactions occur." />
+              )}
+            </div>
 
-          {/* ORDER ANALYTICS */}
-          <SectionHeading eyebrow="ORDER INTELLIGENCE" title="Orders and payments" />
-
-          <div className="ad-analytics-grid ad-analytics-grid--three">
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Payment methods</h3><p>How customers pay</p></div>
-                <CreditCard size={19} />
+            <div className="elan-revenue-metrics-strip">
+              <div className="elan-revenue-stat">
+                <span className="elan-revenue-stat__label">Today's Revenue</span>
+                <strong className="elan-revenue-stat__val">{currency(revenue.today)}</strong>
               </div>
-              {paymentChartData.length ? (
-                <div className="ad-chart ad-chart--medium">
-                  <ResponsiveContainer width="100%" height="100%">
+              <div className="elan-revenue-stat">
+                <span className="elan-revenue-stat__label">Yesterday's Revenue</span>
+                <strong className="elan-revenue-stat__val">{currency(revenue.yesterday)}</strong>
+              </div>
+              <div className="elan-revenue-stat">
+                <span className="elan-revenue-stat__label">Total Settled / Paid</span>
+                <strong className="elan-revenue-stat__val">{currency(revenue.paid)}</strong>
+              </div>
+            </div>
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Order Status Spread</h4>
+                <p>Distribution by processing status</p>
+              </div>
+              <ShoppingBag size={18} className="elan-text-gold" />
+            </div>
+
+            {orderChartData.length ? (
+              <div className="elan-donut-wrapper">
+                <div className="elan-donut-chart">
+                  <ResponsiveContainer width="100%" height={210}>
                     <PieChart>
-                      <Pie data={paymentChartData} dataKey="value" nameKey="name" outerRadius={75} label>
-                        {paymentChartData.map((item, index) => (
-                          <Cell key={item.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                      <Pie
+                        data={orderChartData}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={55}
+                        outerRadius={80}
+                        paddingAngle={3}
+                      >
+                        {orderChartData.map((item, index) => (
+                          <Cell key={item.name} fill={GOLD_PALETTE[index % GOLD_PALETTE.length]} />
                         ))}
                       </Pie>
                       <Tooltip contentStyle={chartTooltipStyle} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <EmptyChart />}
-            </article>
-
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Payment status</h3><p>Payment completion overview</p></div>
-                <CheckCircle2 size={19} />
-              </div>
-              <div className="ad-breakdown-list">
-                {paymentStatuses.length ? paymentStatuses.map((item) => (
-                  <div className="ad-breakdown-item" key={item.payment_status}>
-                    <span><StatusPill value={item.payment_status} /></span>
-                    <strong>{number(item.count)}</strong>
-                  </div>
-                )) : <EmptyChart />}
-              </div>
-            </article>
-
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Order summary</h3><p>Current order activity</p></div>
-                <BarChart3 size={19} />
-              </div>
-              <div className="ad-summary-list">
-                <div><span>Total orders</span><strong>{number(orderSummary.total_orders ?? ordersSummary.total)}</strong></div>
-                <div><span>Today's orders</span><strong>{number(orderSummary.today_orders ?? ordersSummary.today)}</strong></div>
-                <div><span>This month</span><strong>{number(orderSummary.this_month_orders ?? ordersSummary.this_month)}</strong></div>
-                <div><span>Cancelled</span><strong>{number(orderSummary.cancelled_orders ?? ordersSummary.cancelled)}</strong></div>
-                <div><span>Total order value</span><strong>{currency(orderSummary.total_revenue)}</strong></div>
-              </div>
-            </article>
-          </div>
-
-          {/* PRODUCT ANALYTICS */}
-          <SectionHeading eyebrow="PRODUCT INTELLIGENCE" title="Product performance" />
-
-          <div className="ad-analytics-grid ad-analytics-grid--sales">
-            <article className="ad-panel ad-panel--large">
-              <div className="ad-panel-heading">
-                <div><h3>Best-selling products</h3><p>Units sold by product</p></div>
-                <Package size={19} />
-              </div>
-              {productChartData.length ? (
-                <div className="ad-chart">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={productChartData} layout="vertical" margin={{ top: 5, right: 18, left: 15, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#eee9df" horizontal={false} />
-                      <XAxis type="number" tick={{ fontSize: 11, fill: "#858078" }} axisLine={false} tickLine={false} />
-                      <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 10, fill: "#6f6a61" }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={chartTooltipStyle} />
-                      <Bar dataKey="units" fill="#b99a58" radius={[0, 5, 5, 0]} barSize={20} />
-                    </BarChart>
-                  </ResponsiveContainer>
+                <div className="elan-chart-legend-list">
+                  {orderChartData.map((item, idx) => (
+                    <div key={item.name} className="elan-legend-row">
+                      <span className="elan-legend-row__label">
+                        <span
+                          className="elan-legend-dot"
+                          style={{ backgroundColor: GOLD_PALETTE[idx % GOLD_PALETTE.length] }}
+                        />
+                        {item.name}
+                      </span>
+                      <strong className="elan-legend-row__count">{number(item.value)}</strong>
+                    </div>
+                  ))}
                 </div>
-              ) : <EmptyChart message="Best-selling products will appear after orders are placed." />}
-            </article>
+              </div>
+            ) : (
+              <EmptyChart message="Order breakdown will display here when orders exist." />
+            )}
+          </article>
+        </div>
+      </div>
 
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Inventory health</h3><p>Current product stock</p></div>
-                <Boxes size={19} />
-              </div>
-              <div className="ad-stock-total">
-                <strong>{number(stock.total_stock)}</strong>
-                <span>Total units in stock</span>
-              </div>
-              <div className="ad-stock-list">
-                <div><span><i className="ad-stock-dot ad-stock-dot--green" />Active products</span><strong>{number(stock.active_products)}</strong></div>
-                <div><span><i className="ad-stock-dot ad-stock-dot--gold" />Low stock</span><strong>{number(stock.low_stock)}</strong></div>
-                <div><span><i className="ad-stock-dot ad-stock-dot--red" />Out of stock</span><strong>{number(stock.out_of_stock)}</strong></div>
-              </div>
-            </article>
-          </div>
+      {/* 3. ORDER & PAYMENT INTELLIGENCE */}
+      <div className="elan-analytics-section" id="orders-intelligence">
+        <SectionHeader
+          badge="PAYMENTS & LOGISTICS"
+          title="Order Breakdown & Settlement Methods"
+          subtitle="Payment gateway performance and transaction statuses"
+        />
 
-          <div className="ad-analytics-grid ad-analytics-grid--two">
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Top revenue products</h3><p>Products contributing the most revenue</p></div>
-                <TrendingUp size={19} />
+        <div className="elan-grid-row elan-grid-row--three">
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Payment Methods</h4>
+                <p>Customer gateway choices</p>
               </div>
-              <div className="ad-data-list">
-                {topRevenueProducts.length ? topRevenueProducts.slice(0, 6).map((item, index) => (
-                  <div className="ad-data-row" key={`${item.product_sku || item.product_name}-${index}`}>
-                    <span className="ad-data-rank">{index + 1}</span>
-                    <div className="ad-data-name">
-                      <strong>{item.product_name}</strong>
-                      <small>{item.product_sku || "Product"}</small>
-                    </div>
-                    <strong>{currency(item.revenue)}</strong>
+              <CreditCard size={18} className="elan-text-gold" />
+            </div>
+
+            {paymentChartData.length ? (
+              <div className="elan-chart-canvas elan-chart-canvas--compact">
+                <ResponsiveContainer width="100%" height={230}>
+                  <PieChart>
+                    <Pie
+                      data={paymentChartData}
+                      dataKey="value"
+                      nameKey="name"
+                      outerRadius={75}
+                      label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                    >
+                      {paymentChartData.map((item, index) => (
+                        <Cell key={item.name} fill={GOLD_PALETTE[index % GOLD_PALETTE.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={chartTooltipStyle} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <EmptyChart message="Payment method breakdown not yet available." />
+            )}
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Payment Status Monitor</h4>
+                <p>Settlement completion status</p>
+              </div>
+              <CheckCircle2 size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-breakdown-list">
+              {paymentStatuses.length ? (
+                paymentStatuses.map((item) => (
+                  <div className="elan-breakdown-item" key={item.payment_status}>
+                    <StatusPill value={item.payment_status} />
+                    <strong className="elan-breakdown-item__value">{number(item.count)}</strong>
                   </div>
-                )) : <EmptyChart />}
-              </div>
-            </article>
+                ))
+              ) : (
+                <EmptyChart message="Payment status data empty." />
+              )}
+            </div>
+          </article>
 
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Category performance</h3><p>Revenue by product category</p></div>
-                <Layers size={19} />
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Order Summary Metrics</h4>
+                <p>Active order milestones</p>
               </div>
-              <div className="ad-data-list">
-                {categoryPerformance.length ? categoryPerformance.slice(0, 6).map((item, index) => (
-                  <div className="ad-data-row" key={item.product__category__name || index}>
-                    <span className="ad-data-rank">{index + 1}</span>
-                    <div className="ad-data-name">
-                      <strong>{item.product__category__name || "Uncategorized"}</strong>
-                      <small>{number(item.units_sold)} units sold</small>
-                    </div>
-                    <strong>{currency(item.revenue)}</strong>
-                  </div>
-                )) : <EmptyChart />}
-              </div>
-            </article>
-          </div>
+              <BarChart3 size={18} className="elan-text-gold" />
+            </div>
 
-          {/* CUSTOMER ANALYTICS */}
-          <SectionHeading eyebrow="CUSTOMER INTELLIGENCE" title="Customer performance" />
-
-          <div className="ad-analytics-grid ad-analytics-grid--two">
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Customer overview</h3><p>Customer account activity</p></div>
-                <Users size={19} />
+            <div className="elan-summary-sheet">
+              <div className="elan-summary-row">
+                <span>Total Orders</span>
+                <strong>{number(orderSummary.total_orders ?? ordersSummary.total)}</strong>
               </div>
-              <div className="ad-customer-kpis">
-                <div><strong>{number(customerSummary.total_customers ?? customersSummary.total)}</strong><span>Total customers</span></div>
-                <div><strong>{number(customerSummary.active_customers)}</strong><span>Active customers</span></div>
-                <div><strong>{number(customerSummary.new_customers_today)}</strong><span>New today</span></div>
-                <div><strong>{number(customerSummary.new_customers_this_month)}</strong><span>New this month</span></div>
+              <div className="elan-summary-row">
+                <span>Orders Today</span>
+                <strong>{number(orderSummary.today_orders ?? ordersSummary.today)}</strong>
               </div>
-            </article>
-
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Top customers</h3><p>Customers ranked by order activity</p></div>
-                <UserRound size={19} />
+              <div className="elan-summary-row">
+                <span>Orders This Month</span>
+                <strong>{number(orderSummary.this_month_orders ?? ordersSummary.this_month)}</strong>
               </div>
-              <div className="ad-data-list">
-                {topCustomers.length ? topCustomers.slice(0, 5).map((item, index) => (
-                  <div className="ad-data-row" key={item.id}>
-                    <span className="ad-data-rank">{index + 1}</span>
-                    <div className="ad-data-name">
-                      <strong>{[item.first_name, item.last_name].filter(Boolean).join(" ") || item.username}</strong>
-                      <small>{item.email}</small>
-                    </div>
-                    <div className="ad-data-value">
-                      <strong>{number(item.order_count)} orders</strong>
-                      <small>{currency(item.total_spent)}</small>
-                    </div>
-                  </div>
-                )) : <EmptyChart />}
+              <div className="elan-summary-row">
+                <span>Cancelled Orders</span>
+                <strong className="elan-text-danger">
+                  {number(orderSummary.cancelled_orders ?? ordersSummary.cancelled)}
+                </strong>
               </div>
-            </article>
-          </div>
-
-          {/* REVIEW ANALYTICS */}
-          <SectionHeading eyebrow="CUSTOMER EXPERIENCE" title="Reviews and ratings" />
-
-          <div className="ad-analytics-grid ad-analytics-grid--three">
-            <article className="ad-panel ad-rating-highlight">
-              <span className="ad-label">AVERAGE CUSTOMER RATING</span>
-              <strong>{Number(reviewSummary.average_rating ?? reviewsSummary.average_rating ?? 0).toFixed(1)}</strong>
-              <div className="ad-rating-stars">★★★★★</div>
-              <p>{number(reviewSummary.total_reviews ?? reviewsSummary.total)} total reviews</p>
-            </article>
-
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Rating distribution</h3><p>Customer review breakdown</p></div>
-                <Star size={19} />
+              <div className="elan-summary-row elan-summary-row--highlight">
+                <span>Total Booked Order Value</span>
+                <strong className="elan-text-gold">{currency(orderSummary.total_revenue)}</strong>
               </div>
-              {ratingChartData.length ? (
-                <div className="ad-chart ad-chart--medium">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={ratingChartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#eee9df" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fontSize: 10, fill: "#858078" }} axisLine={false} tickLine={false} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#858078" }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={chartTooltipStyle} />
-                      <Bar dataKey="value" fill="#b99a58" radius={[5, 5, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      {/* 4. PRODUCT INTELLIGENCE & INVENTORY HEALTH */}
+      <div className="elan-analytics-section" id="products-intelligence">
+        <SectionHeader
+          badge="CATALOG INTELLIGENCE"
+          title="Product Performance & Inventory Health"
+          subtitle="Best-sellers, revenue leaders, and inventory stock surveillance"
+        />
+
+        <div className="elan-grid-row elan-grid-row--60-40">
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Best-Selling Shirts & Apparel</h4>
+                <p>Units sold across customer orders</p>
+              </div>
+              <Package size={18} className="elan-text-gold" />
+            </div>
+
+            {productChartData.length ? (
+              <div className="elan-chart-canvas">
+                <ResponsiveContainer width="100%" height={260}>
+                  <BarChart data={productChartData} layout="vertical" margin={{ top: 5, right: 18, left: 10, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9E5DC" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 11, fill: "#777777" }} axisLine={false} tickLine={false} />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={140}
+                      tick={{ fontSize: 11, fill: "#171717" }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip contentStyle={chartTooltipStyle} />
+                    <Bar dataKey="units" fill="#C6A75E" radius={[0, 4, 4, 0]} barSize={18} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <EmptyChart message="Best-selling products will populate when items are ordered." />
+            )}
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Inventory Health</h4>
+                <p>Real-time warehouse stock indicators</p>
+              </div>
+              <Boxes size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-stock-hero">
+              <span className="elan-stock-hero__count">{number(stock.total_stock)}</span>
+              <span className="elan-stock-hero__label">Total Units Available In Stock</span>
+            </div>
+
+            <div className="elan-stock-indicators">
+              <div className="elan-stock-indicator elan-stock-indicator--active">
+                <div className="elan-stock-indicator__meta">
+                  <span className="elan-stock-indicator__dot" />
+                  <span>Active Catalog Products</span>
                 </div>
-              ) : <EmptyChart />}
-            </article>
+                <strong>{number(stock.active_products ?? productsSummary.active)}</strong>
+              </div>
 
-            <article className="ad-panel">
-              <div className="ad-panel-heading">
-                <div><h3>Review moderation</h3><p>Approval status</p></div>
-                <Star size={19} />
+              <div className="elan-stock-indicator elan-stock-indicator--warning">
+                <div className="elan-stock-indicator__meta">
+                  <span className="elan-stock-indicator__dot" />
+                  <span>Low Stock Alert</span>
+                </div>
+                <strong>{number(stock.low_stock ?? productsSummary.low_stock)}</strong>
               </div>
-              <div className="ad-summary-list">
-                <div><span>Total reviews</span><strong>{number(reviewSummary.total_reviews ?? reviewsSummary.total)}</strong></div>
-                <div><span>Approved</span><strong>{number(reviewSummary.approved_reviews ?? reviewsSummary.approved)}</strong></div>
-                <div><span>Pending</span><strong>{number(reviewSummary.pending_reviews ?? reviewsSummary.pending)}</strong></div>
-                <div><span>Verified purchases</span><strong>{number(reviewSummary.verified_reviews)}</strong></div>
+
+              <div className="elan-stock-indicator elan-stock-indicator--danger">
+                <div className="elan-stock-indicator__meta">
+                  <span className="elan-stock-indicator__dot" />
+                  <span>Out of Stock</span>
+                </div>
+                <strong>{number(stock.out_of_stock ?? productsSummary.out_of_stock)}</strong>
               </div>
-            </article>
+            </div>
+          </article>
+        </div>
+
+        {/* TWO-COLUMN RANKINGS: TOP REVENUE PRODUCTS & CATEGORY PERFORMANCE */}
+        <div className="elan-grid-row elan-grid-row--two">
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Top Revenue Generating Products</h4>
+                <p>Ranked by gross sales contribution</p>
+              </div>
+              <TrendingUp size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-rank-list">
+              {topRevenueProducts.length ? (
+                topRevenueProducts.slice(0, 6).map((item, index) => (
+                  <div className="elan-rank-row" key={`${item.product_sku || item.product_name}-${index}`}>
+                    <span className={`elan-rank-badge ${index === 0 ? "is-first" : ""}`}>
+                      {index + 1}
+                    </span>
+                    <div className="elan-rank-info">
+                      <strong className="elan-rank-title">{item.product_name}</strong>
+                      <span className="elan-rank-sub">{item.product_sku || "ÉLAN Shirt"}</span>
+                    </div>
+                    <strong className="elan-rank-val">{currency(item.revenue)}</strong>
+                  </div>
+                ))
+              ) : (
+                <EmptyChart message="Top revenue products not yet calculated." />
+              )}
+            </div>
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Category Performance</h4>
+                <p>Revenue & unit volume by category</p>
+              </div>
+              <Layers size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-rank-list">
+              {categoryPerformance.length ? (
+                categoryPerformance.slice(0, 6).map((item, index) => (
+                  <div className="elan-rank-row" key={item.product__category__name || index}>
+                    <span className={`elan-rank-badge ${index === 0 ? "is-first" : ""}`}>
+                      {index + 1}
+                    </span>
+                    <div className="elan-rank-info">
+                      <strong className="elan-rank-title">{item.product__category__name || "Uncategorized"}</strong>
+                      <span className="elan-rank-sub">{number(item.units_sold)} units sold</span>
+                    </div>
+                    <strong className="elan-rank-val">{currency(item.revenue)}</strong>
+                  </div>
+                ))
+              ) : (
+                <EmptyChart message="Category performance data will appear here." />
+              )}
+            </div>
+          </article>
+        </div>
+      </div>
+
+      {/* 5. CUSTOMER INTELLIGENCE */}
+      <div className="elan-analytics-section" id="customers-intelligence">
+        <SectionHeader
+          badge="CLIENT DEMOGRAPHICS"
+          title="Customer Analytics & VIP Client Profile"
+          subtitle="Top patrons by actual lifetime expenditure and acquisition velocity"
+        />
+
+        <div className="elan-grid-row elan-grid-row--two">
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Customer Account Activity</h4>
+                <p>Acquisition & engagement metrics</p>
+              </div>
+              <Users size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-customer-kpi-grid">
+              <div className="elan-sub-metric">
+                <span className="elan-sub-metric__label">Total Registered</span>
+                <strong className="elan-sub-metric__value">
+                  {number(customerSummary.total_customers ?? customersSummary.total)}
+                </strong>
+              </div>
+              <div className="elan-sub-metric">
+                <span className="elan-sub-metric__label">Active Clients</span>
+                <strong className="elan-sub-metric__value">{number(customerSummary.active_customers)}</strong>
+              </div>
+              <div className="elan-sub-metric">
+                <span className="elan-sub-metric__label">Joined Today</span>
+                <strong className="elan-sub-metric__value">{number(customerSummary.new_customers_today)}</strong>
+              </div>
+              <div className="elan-sub-metric">
+                <span className="elan-sub-metric__label">Joined This Month</span>
+                <strong className="elan-sub-metric__value">{number(customerSummary.new_customers_this_month)}</strong>
+              </div>
+            </div>
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Top VIP Patrons</h4>
+                <p>Clients ranked by total expenditure</p>
+              </div>
+              <UserRound size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-rank-list">
+              {topCustomers.length ? (
+                topCustomers.slice(0, 5).map((item, index) => {
+                  const name = [item.first_name, item.last_name].filter(Boolean).join(" ") || item.username || "Client";
+                  const initial = name.charAt(0).toUpperCase();
+                  return (
+                    <div className="elan-customer-row" key={item.id}>
+                      <span className="elan-customer-avatar">{initial}</span>
+                      <div className="elan-customer-meta">
+                        <strong className="elan-customer-name">{name}</strong>
+                        <span className="elan-customer-email">{item.email}</span>
+                      </div>
+                      <div className="elan-customer-stats">
+                        <span className="elan-customer-orders">{number(item.order_count)} orders</span>
+                        <strong className="elan-customer-spend">{currency(item.total_spent)}</strong>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <EmptyChart message="Top customer rankings will be calculated as orders complete." />
+              )}
+            </div>
+          </article>
+        </div>
+      </div>
+
+      {/* 6. REVIEWS & EXPERIENCE ANALYTICS */}
+      <div className="elan-analytics-section" id="reviews-intelligence">
+        <SectionHeader
+          badge="EXPERIENCE & SENTIMENT"
+          title="Customer Ratings & Review Moderation"
+          subtitle="Auditing feedback and average client satisfaction"
+          action={
+            <Link to="/admin/reviews" className="elan-link-cta">
+              Manage all reviews <ArrowUpRight size={14} />
+            </Link>
+          }
+        />
+
+        <div className="elan-grid-row elan-grid-row--three">
+          <article className="elan-panel elan-panel--gold-highlight">
+            <span className="elan-badge elan-badge--dark">STORE RATING</span>
+            <div className="elan-rating-score-block">
+              <strong className="elan-rating-score">
+                {Number(reviewSummary.average_rating ?? reviewsSummary.average_rating ?? 0).toFixed(1)}
+              </strong>
+              <div className="elan-rating-stars-gold">★★★★★</div>
+              <p className="elan-rating-sub">
+                Based on {number(reviewSummary.total_reviews ?? reviewsSummary.total)} total verified client reviews
+              </p>
+            </div>
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Rating Distribution</h4>
+                <p>1 to 5 star rating counts</p>
+              </div>
+              <Star size={18} className="elan-text-gold" />
+            </div>
+
+            {ratingChartData.length ? (
+              <div className="elan-chart-canvas elan-chart-canvas--compact">
+                <ResponsiveContainer width="100%" height={210}>
+                  <BarChart data={ratingChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9E5DC" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#777777" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#777777" }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={chartTooltipStyle} />
+                    <Bar dataKey="value" fill="#C6A75E" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <EmptyChart message="Rating distribution data empty." />
+            )}
+          </article>
+
+          <article className="elan-panel">
+            <div className="elan-panel-header">
+              <div>
+                <h4>Review Moderation</h4>
+                <p>Approval status overview</p>
+              </div>
+              <ShieldCheck size={18} className="elan-text-gold" />
+            </div>
+
+            <div className="elan-summary-sheet">
+              <div className="elan-summary-row">
+                <span>Total Reviews</span>
+                <strong>{number(reviewSummary.total_reviews ?? reviewsSummary.total)}</strong>
+              </div>
+              <div className="elan-summary-row">
+                <span>Approved & Published</span>
+                <strong className="elan-text-success">
+                  {number(reviewSummary.approved_reviews ?? reviewsSummary.approved)}
+                </strong>
+              </div>
+              <div className="elan-summary-row">
+                <span>Pending Moderation</span>
+                <strong className="elan-text-warning">
+                  {number(reviewSummary.pending_reviews ?? reviewsSummary.pending)}
+                </strong>
+              </div>
+              <div className="elan-summary-row">
+                <span>Verified Purchases</span>
+                <strong>{number(reviewSummary.verified_reviews)}</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        {/* RECENT REVIEWS STREAM */}
+        <article className="elan-panel elan-panel--table">
+          <div className="elan-panel-header">
+            <div>
+              <h4>Recent Reviews Stream</h4>
+              <p>Latest feedback submitted by customers</p>
+            </div>
           </div>
 
-          {/* RECENT ORDERS TABLE */}
-          <SectionHeading
-            eyebrow="TRANSACTION MONITOR"
-            title="Recent orders"
-            action={<Link to="/admin/orders" className="ad-table-link">View all orders <ArrowUpRight size={14} /></Link>}
-          />
+          {recentReviews.length ? (
+            <div className="elan-review-feed">
+              {recentReviews.slice(0, 5).map((rev) => {
+                const starsCount = Math.min(5, Math.max(0, Number(rev.rating) || 0));
+                return (
+                  <div className="elan-review-feed-item" key={rev.id}>
+                    <div className="elan-review-feed-item__avatar">
+                      {(rev.user__username || "C").charAt(0).toUpperCase()}
+                    </div>
+                    <div className="elan-review-feed-item__body">
+                      <div className="elan-review-feed-item__head">
+                        <strong>{rev.title || "Customer Review"}</strong>
+                        <span className="elan-review-feed-item__stars">
+                          {"★".repeat(starsCount)}
+                          {"☆".repeat(5 - starsCount)}
+                        </span>
+                      </div>
+                      <p className="elan-review-feed-item__meta">
+                        {rev.product__name || "ÉLAN Shirt"} · By {rev.user__username || "Customer"}
+                      </p>
+                    </div>
+                    <StatusPill value={rev.is_approved ? "approved" : "pending"} />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyChart message="No reviews recorded in the store yet." />
+          )}
+        </article>
+      </div>
 
-          <article className="ad-panel ad-table-panel">
-            {recentOrders.length ? (
-              <div className="ad-table-scroll">
-                <table className="ad-analytics-table">
-                  <thead>
-                    <tr>
-                      <th>Order number</th>
-                      <th>Customer</th>
-                      <th>Order date</th>
-                      <th>Amount</th>
-                      <th>Payment</th>
-                      <th>Status</th>
+      {/* 7. RECENT ORDERS MONITOR (TABLE WITH SEARCH & STATUS FILTER) */}
+      <div className="elan-analytics-section" id="orders-monitor">
+        <SectionHeader
+          badge="TRANSACTION AUDIT"
+          title="Recent Store Orders"
+          subtitle="Real-time ledger of latest transactions"
+          action={
+            <Link to="/admin/orders" className="elan-link-cta">
+              View all orders in detail <ArrowUpRight size={14} />
+            </Link>
+          }
+        />
+
+        <article className="elan-panel elan-panel--table">
+          <div className="elan-table-toolbar">
+            <div className="elan-search-input-wrap">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Search by order # or customer..."
+                value={orderSearch}
+                onChange={(e) => setOrderSearch(e.target.value)}
+                className="elan-search-input"
+              />
+              {orderSearch && (
+                <button
+                  type="button"
+                  className="elan-search-clear"
+                  onClick={() => setOrderSearch("")}
+                  title="Clear search"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            <div className="elan-filter-select-wrap">
+              <Filter size={15} />
+              <select
+                value={orderStatusFilter}
+                onChange={(e) => setOrderStatusFilter(e.target.value)}
+                className="elan-filter-select"
+              >
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          {filteredOrders.length ? (
+            <div className="elan-table-responsive">
+              <table className="elan-data-table">
+                <thead>
+                  <tr>
+                    <th>Order Number</th>
+                    <th>Customer</th>
+                    <th>Order Date</th>
+                    <th>Total Amount</th>
+                    <th>Payment Method</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredOrders.slice(0, 10).map((order) => (
+                    <tr key={order.id}>
+                      <td>
+                        <strong className="elan-order-code">
+                          {order.order_number || `Order #${order.id}`}
+                        </strong>
+                      </td>
+                      <td>
+                        <span className="elan-table-customer">{order.full_name || "Customer"}</span>
+                      </td>
+                      <td>
+                        <span className="elan-table-date">
+                          {order.created_at ? new Date(order.created_at).toLocaleDateString("en-IN") : "—"}
+                        </span>
+                      </td>
+                      <td>
+                        <strong className="elan-table-amount">{currency(order.total_amount)}</strong>
+                      </td>
+                      <td>
+                        <span className="elan-table-method">
+                          {String(order.payment_method || "Online").toUpperCase()}
+                        </span>
+                      </td>
+                      <td>
+                        <StatusPill value={order.payment_status} />
+                      </td>
+                      <td>
+                        <StatusPill value={order.status} />
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {recentOrders.slice(0, 8).map((item) => (
-                      <tr key={item.id}>
-                        <td><strong>{item.order_number || `Order #${item.id}`}</strong></td>
-                        <td>{item.full_name || "Customer"}</td>
-                        <td>{item.created_at ? new Date(item.created_at).toLocaleDateString("en-IN") : "—"}</td>
-                        <td><strong>{currency(item.total_amount)}</strong></td>
-                        <td><StatusPill value={item.payment_status} /></td>
-                        <td><StatusPill value={item.status} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : <EmptyChart message="Recent orders will appear here." />}
-          </article>
-
-          {/* RECENT REVIEWS */}
-          <SectionHeading
-            eyebrow="CUSTOMER FEEDBACK"
-            title="Recent reviews"
-            action={<Link to="/admin/reviews" className="ad-table-link">Manage reviews <ArrowUpRight size={14} /></Link>}
-          />
-
-          <article className="ad-panel ad-review-panel">
-            {recentReviews.length ? recentReviews.slice(0, 5).map((item) => (
-              <div className="ad-review-row" key={item.id}>
-                <div className="ad-review-avatar">
-                  {(item.user__username || "C").charAt(0).toUpperCase()}
-                </div>
-                <div className="ad-review-content">
-                  <div className="ad-review-title">
-                    <strong>{item.title || "Customer review"}</strong>
-                    <span className="ad-review-stars">{"★".repeat(Math.min(5, Math.max(0, Number(item.rating) || 0)))}{"☆".repeat(5 - Math.min(5, Math.max(0, Number(item.rating) || 0)))}</span>
-                  </div>
-                  <p>{item.product__name || "Product"} · {item.user__username || "Customer"}</p>
-                </div>
-                <StatusPill value={item.is_approved ? "approved" : "pending"} />
-              </div>
-            )) : <EmptyChart message="Customer reviews will appear here." />}
-          </article>
-        </>
-      )}
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyChart message="No orders match the current search or filter criteria." />
+          )}
+        </article>
+      </div>
     </section>
   );
 }
@@ -717,7 +1172,7 @@ export default function AdminDashboard() {
   const username = user?.username || "Administrator";
   const initial = username.charAt(0).toUpperCase();
 
-  const today = new Date().toLocaleDateString("en-IN", {
+  const todayDate = new Date().toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -736,140 +1191,216 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen || signOutOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [menuOpen, signOutOpen]);
 
   return (
-    <div className="ad-layout">
-      {/* MOBILE TOP BAR */}
-      <header className="ad-mobilebar">
-        <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+    <div className="elan-admin-layout">
+      {/* MOBILE APP HEADER */}
+      <header className="elan-admin-mobilebar">
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open navigation menu"
+          className="elan-icon-btn"
+        >
           <Menu size={22} />
         </button>
-        <Link to="/" className="ad-brand">ÉLAN<em>.</em></Link>
-        <span className="ad-avatar" aria-hidden="true">{initial}</span>
+        <Link to="/" className="elan-admin-brand">
+          ÉLAN<em>.</em>
+        </Link>
+        <span className="elan-admin-avatar-pill" aria-hidden="true">
+          {initial}
+        </span>
       </header>
 
-      {/* SIDEBAR */}
-      {menuOpen && <div className="ad-scrim" onClick={() => setMenuOpen(false)} />}
+      {/* MOBILE DRAWER SCRIM */}
+      {menuOpen && (
+        <div
+          className="elan-admin-scrim"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-      <aside className={`ad-sidebar ${menuOpen ? "is-open" : ""}`} aria-label="Admin navigation">
-        <div className="ad-sidebar__head">
-          <Link to="/" className="ad-brand">ÉLAN<em>.</em></Link>
-          <button type="button" className="ad-sidebar__close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-            <X size={20} />
+      {/* SIDEBAR NAVIGATION (POWER BI / SHOPIFY STYLE) */}
+      <aside className={`elan-admin-sidebar ${menuOpen ? "is-open" : ""}`} aria-label="Admin navigation">
+        <div className="elan-sidebar-head">
+          <Link to="/" className="elan-sidebar-brand" onClick={() => setMenuOpen(false)}>
+            <div className="elan-sidebar-brand__logo">É</div>
+            <div className="elan-sidebar-brand__text">
+              <strong>ÉLAN</strong>
+              <small>MEN'S WEAR ATELIER</small>
+            </div>
+          </Link>
+          <button
+            type="button"
+            className="elan-sidebar-close"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={19} />
           </button>
         </div>
 
-        <span className="ad-sidebar__label">Management</span>
+        <div className="elan-sidebar-nav-scroll">
+          <span className="elan-sidebar-section-label">MANAGEMENT CONSOLE</span>
 
-        <nav className="ad-nav">
-          <Link to="/admin/dashboard" className="is-active" onClick={() => setMenuOpen(false)}>
-            <LayoutDashboard size={18} /> Dashboard
+          <nav className="elan-sidebar-nav">
+            {navItems.map((item) => {
+              const isActive = item.path === "/admin/dashboard";
+              return (
+                <Link
+                  to={item.path}
+                  key={item.name}
+                  className={`elan-nav-item ${isActive ? "is-active" : ""}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <item.icon size={18} className="elan-nav-item__icon" />
+                  <div className="elan-nav-item__text">
+                    <span className="elan-nav-item__name">{item.name}</span>
+                    <small className="elan-nav-item__desc">{item.description}</small>
+                  </div>
+                  {isActive && <ChevronRight size={14} className="elan-nav-item__arrow" />}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="elan-sidebar-footer">
+          <Link to="/" className="elan-sidebar-store-link">
+            <span>View Client Storefront</span>
+            <ExternalLink size={14} />
           </Link>
-
-          {items.map((item) => (
-            <Link to={item.path} key={item.name} onClick={() => setMenuOpen(false)}>
-              <item.icon size={18} /> {item.name}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="ad-sidebar__foot">
-          <Link to="/" className="ad-store-link">
-            View store <ExternalLink size={14} />
-          </Link>
-          <button type="button" className="ad-logout" onClick={() => setSignOutOpen(true)}>
-            <LogOut size={17} /> Sign out
+          <button
+            type="button"
+            className="elan-sidebar-logout-btn"
+            onClick={() => setSignOutOpen(true)}
+          >
+            <LogOut size={16} />
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
-      {/* MAIN DASHBOARD */}
-      <main className="ad-main">
-        <header className="ad-topbar">
-          <div>
-            <span className="ad-label">ÉLAN / Administration</span>
-            <h1>Store overview</h1>
+      {/* MAIN VIEWPORT */}
+      <main className="elan-admin-main">
+        {/* TOPBAR */}
+        <header className="elan-admin-topbar">
+          <div className="elan-topbar-breadcrumb">
+            <span className="elan-topbar-path">ÉLAN Men's Wear / Administration</span>
+            <h1 className="elan-topbar-title">Executive Analytics Suite</h1>
           </div>
 
-          <div className="ad-user">
-            <span>
-              <small>Signed in as</small>
+          <div className="elan-topbar-profile">
+            <div className="elan-topbar-profile__info">
+              <small>Authenticated as</small>
               <strong>{username}</strong>
-            </span>
-            <span className="ad-avatar">{initial}</span>
+            </div>
+            <span className="elan-admin-avatar-pill">{initial}</span>
           </div>
         </header>
 
-        {/* WELCOME */}
-        <section className="ad-welcome">
-          <div className="ad-welcome__glow" />
-          <div className="ad-welcome__copy">
-            <span className="ad-label ad-label--gold">{getGreeting()} · {today}</span>
-            <h2>Manage your store <br />with confidence.</h2>
-            <p>Your business intelligence workspace is ready. Monitor performance and make informed decisions.</p>
-
-            <div className="ad-welcome__actions">
-              <Link to="/admin/products" className="ad-btn ad-btn--gold">
-                <Plus size={17} /> Manage products
+        {/* HERO BANNER */}
+        <section className="elan-welcome-banner">
+          <div className="elan-welcome-banner__pattern" />
+          <div className="elan-welcome-banner__content">
+            <div className="elan-welcome-banner__badge">
+              <Sparkles size={13} />
+              <span>{getGreeting()} · {todayDate}</span>
+            </div>
+            <h2>Enterprise Store Intelligence</h2>
+            <p>
+              Power BI calibrated operational data, live inventory health, transaction settlements, and customer experience metrics.
+            </p>
+            <div className="elan-welcome-banner__actions">
+              <Link to="/admin/products" className="elan-btn elan-btn--gold">
+                <Plus size={16} /> Add / Manage Products
               </Link>
-              <Link to="/" className="ad-btn ad-btn--ghost">
-                View store <ExternalLink size={15} />
+              <Link to="/" className="elan-btn elan-btn--outline">
+                <ExternalLink size={15} /> Open Storefront
               </Link>
             </div>
           </div>
-          <span className="ad-welcome__mark" aria-hidden="true">É</span>
+          <div className="elan-welcome-banner__watermark">É</div>
         </section>
 
-        {/* POWER BI STYLE ANALYTICS */}
+        {/* POWER BI ANALYTICS ROOT */}
         <AdminAnalytics />
 
-        {/* QUICK ACCESS */}
-        <div className="ad-sectionhead">
-          <div>
-            <span className="ad-label">Quick access</span>
-            <h3>Your workspace</h3>
+        {/* WORKSPACE MODULES QUICK GRID */}
+        <div className="elan-modules-section">
+          <div className="elan-section-head">
+            <div className="elan-section-head__text">
+              <span className="elan-badge">DIRECTORY</span>
+              <h3>Workspace Modules</h3>
+              <p>Quick access to all catalog, inventory, order, and client management zones</p>
+            </div>
+          </div>
+
+          <div className="elan-modules-grid">
+            {navItems.map((item) => (
+              <Link to={item.path} key={item.name} className="elan-module-card">
+                <div className="elan-module-card__icon">
+                  <item.icon size={22} strokeWidth={1.7} />
+                </div>
+                <div className="elan-module-card__body">
+                  <h4>{item.name}</h4>
+                  <p>{item.description}</p>
+                </div>
+                <span className="elan-module-card__cta">
+                  Open module <ArrowUpRight size={14} />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
-
-        <section className="ad-grid">
-          {items.map((item) => (
-            <Link to={item.path} className="ad-module" key={item.name}>
-              <span className="ad-module__icon"><item.icon size={22} strokeWidth={1.6} /></span>
-              <h3>{item.name}</h3>
-              <p>{item.description}</p>
-              <span className="ad-module__cta">
-                Open module <ArrowUpRight size={15} />
-              </span>
-            </Link>
-          ))}
-        </section>
       </main>
 
-      {/* SIGN OUT CONFIRMATION */}
+      {/* SIGN OUT CONFIRMATION DIALOG */}
       {signOutOpen && (
         <div
-          className="ad-overlay"
+          className="elan-dialog-scrim"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setSignOutOpen(false);
           }}
         >
-          <section className="ad-confirm" role="alertdialog" aria-modal="true" aria-labelledby="ad-signout-title">
-            <span className="ad-confirm__icon"><LogOut size={24} /></span>
-            <span className="ad-label">Account</span>
-            <h2 id="ad-signout-title">Sign out of administration?</h2>
-            <p>You will need to sign in again to manage your store.</p>
+          <div
+            className="elan-dialog-card"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="elan-signout-title"
+          >
+            <div className="elan-dialog-icon">
+              <LogOut size={24} />
+            </div>
+            <span className="elan-badge">SESSION SECURITY</span>
+            <h2 id="elan-signout-title">Sign out of ÉLAN Administration?</h2>
+            <p>
+              Your active session credentials will be cleared. You will need to sign in again to access the store administration suite.
+            </p>
 
-            <div className="ad-confirm__actions">
-              <button type="button" className="ad-btn ad-btn--outline" onClick={() => setSignOutOpen(false)} autoFocus>
-                Stay signed in
+            <div className="elan-dialog-actions">
+              <button
+                type="button"
+                className="elan-btn elan-btn--outline"
+                onClick={() => setSignOutOpen(false)}
+                autoFocus
+              >
+                Stay Signed In
               </button>
-              <button type="button" className="ad-btn ad-btn--gold" onClick={logout}>
-                Yes, sign out
+              <button
+                type="button"
+                className="elan-btn elan-btn--gold"
+                onClick={logout}
+              >
+                Confirm Sign Out
               </button>
             </div>
-          </section>
+          </div>
         </div>
       )}
     </div>

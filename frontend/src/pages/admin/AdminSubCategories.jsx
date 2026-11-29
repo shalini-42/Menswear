@@ -546,12 +546,16 @@ export default function AdminSubCategories() {
 
               {/* ADD SUBCATEGORY PRIMARY BUTTON (GOLD BG, BLACK TEXT) */}
               <button
-                onClick={openCreateForm}
-                className="group relative inline-flex h-[48px] items-center justify-center gap-2.5 bg-[#d4af37] px-6 text-xs font-bold tracking-[0.16em] text-black transition-all duration-200 hover:bg-[#e6c35a] hover:shadow-[0_4px_22px_rgba(212,175,55,0.45)] active:scale-[0.98]"
-              >
-                <Plus size={18} className="text-black transition-transform duration-200 group-hover:rotate-90" />
-                <span className="font-bold text-black">ADD SUBCATEGORY</span>
-              </button>
+  onClick={openCreateForm}
+  style={{
+    backgroundColor: "#d4af37",
+    color: "#000000",
+  }}
+  className="group relative inline-flex h-[48px] items-center justify-center gap-2.5 px-6 text-xs font-bold tracking-[0.16em] transition-all duration-200 hover:shadow-[0_4px_22px_rgba(212,175,55,0.45)] active:scale-[0.98]"
+>
+  <Plus size={18} className="text-black group-hover:rotate-90 transition-transform duration-200" />
+  <span style={{ color: "#000000" }}>ADD SUBCATEGORY</span>
+</button>
             </div>
           </div>
         </div>

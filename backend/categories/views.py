@@ -6,10 +6,13 @@ from .models import Category, SubCategory
 from .serializers import CategorySerializer, SubCategorySerializer
 from .permissions import IsAdminUserOrReadOnly, IsAdminOrReadOnly
 
-
+from django.db.models import ProtectedError
+from rest_framework.response import Response
+from rest_framework import status
 # ==========================================
 # CATEGORY VIEWSET
 # ==========================================
+
 
 class CategoryViewSet(viewsets.ModelViewSet):
     serializer_class = CategorySerializer
@@ -30,6 +33,33 @@ class CategoryViewSet(viewsets.ModelViewSet):
         return queryset.filter(
             is_active=True
         ).order_by("name")
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+
+        try:
+            instance.delete()
+        except ProtectedError:
+            return Response(
+                {
+                    "success": False,
+                    "message": (
+                        "This category cannot be deleted because "
+                        "it is assigned to one or more products. "
+                        "Please reassign those products to another "
+                        "category before deleting this category."
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response(
+            {
+                "success": True,
+                "message": "Category deleted successfully."
+            },
+            status=status.HTTP_200_OK
+        )
 
 
 # ==========================================

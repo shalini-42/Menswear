@@ -1,5 +1,16 @@
+/* ==========================================================================
+   ÉLAN LUXURY FASHION — RESPONSIVE APP STYLESHEET (ALL SCREENS & MOBILE TAP)
+   Typography: Cormorant Garamond (Serif) & Jost (Sans-serif)
+   Palette: Ink #000, Gold #D4AF37, Ivory #F6F5F2, Paper #FFF
+   Breakpoints: Mobile (<=600px), Tablet (601px-1024px), Desktop (1025px+)
+   Touch Optimization: 44px+ hit targets, iOS Safari auto-zoom prevention, Safe Areas
+   ========================================================================== */
+
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600;700&display=swap');
 
+/* ==========================================================================
+   CSS CUSTOM PROPERTIES (THEME & SYSTEM TOKENS)
+   ========================================================================== */
 :root {
   --ink: #000000;
   --ink-soft: #111111;
@@ -12,19 +23,93 @@
   --line: #e6e3dc;
   --display: "Cormorant Garamond", Georgia, serif;
   --body: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Safe Area Insets (iPhone notch, dynamic island, bottom gesture bar) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Touch Ergonomics Standard */
+  --min-tap: 44px;
+}
+
+/* ==========================================================================
+   GLOBAL RESET & TOUCH FOUNDATION
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
+  margin: 0;
+  width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
   font-family: var(--body);
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-overflow-scrolling: touch;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
+/* Eliminate 300ms mobile tap delay */
+button,
+a,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Accessible focus ring */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -34,12 +119,81 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Gold text selection */
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* Slim luxury scrollbar for pointer devices */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) #111111;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #111111;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--gold);
+    border: 2px solid #111111;
+    border-radius: 4px;
+  }
+}
+
+/* Native form controls */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--ink);
+  width: 1.15rem;
+  height: 1.15rem;
+  cursor: pointer;
+}
+
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: var(--ink);
+}
+
+/* iOS Safari auto-zoom prevention: inputs must be >= 16px on mobile */
+@media screen and (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Tactile mobile tap feedback */
+@media (hover: none) and (pointer: coarse) {
+  .hero-button:active,
+  .auth-submit:active,
+  .elan-btn:active,
+  .collection-arrow:active,
+  .header-icon:active {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+}
+
+/* ==========================================================================
+   TYPOGRAPHY & BRAND IDENTIFIERS
+   ========================================================================== */
 .brand-logo {
   font-family: var(--display);
-  font-size: 34px;
+  font-size: clamp(26px, 3.8vw, 34px);
   font-weight: 600;
-  letter-spacing: 3px;
+  letter-spacing: clamp(1.8px, 0.3vw, 3px);
   color: var(--ink);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .brand-logo span {
@@ -52,32 +206,37 @@ textarea:focus-visible {
   letter-spacing: 3px;
   font-weight: 600;
   color: var(--gold-deep);
+  text-transform: uppercase;
 }
 
-/* ============ Header ============ */
-
+/* ==========================================================================
+   STORE HEADER & NAVIGATION
+   ========================================================================== */
 .store-header {
-  height: 84px;
-  padding: 0 7%;
+  height: clamp(68px, 8.5vh, 84px);
+  padding: 0 max(5%, var(--safe-left)) 0 max(5%, var(--safe-right));
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: var(--ink);
-  color: #fff;
-  border-bottom: 1px solid rgba(212, 175, 55, .35);
-  position: relative;
-  z-index: 10;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .store-header .brand-logo {
-  color: #fff;
+  color: #ffffff;
 }
 
 .store-nav,
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: clamp(16px, 2.5vw, 34px);
 }
 
 .store-nav a,
@@ -86,7 +245,11 @@ textarea:focus-visible {
   letter-spacing: 1.6px;
   font-weight: 500;
   color: #e8e8e8;
-  transition: color .2s;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+  min-height: var(--min-tap);
+  display: inline-flex;
+  align-items: center;
 }
 
 .store-nav a:hover,
@@ -105,28 +268,62 @@ textarea:focus-visible {
 .header-icon {
   border: 0;
   background: transparent;
-  padding: 6px;
-  color: #fff;
+  padding: 8px;
+  color: #ffffff;
   cursor: pointer;
-  transition: color .2s;
+  min-width: var(--min-tap);
+  min-height: var(--min-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
 }
 
 .header-icon:hover {
   color: var(--gold);
 }
 
-/* ============ Hero ============ */
+/* Cart badge */
+.header-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
+.header-cart-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   HERO SECTION
+   ========================================================================== */
 .hero-section {
-  min-height: 720px;
+  min-height: clamp(520px, 85vh, 840px);
+  min-height: clamp(520px, 85dvh, 840px);
   position: relative;
   display: flex;
   align-items: center;
-  padding: 8% 10%;
-  color: white;
+  padding: clamp(48px, 8vh, 90px) clamp(20px, 8vw, 10%);
+  color: #ffffff;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .25)),
-    url("https://images.unsplash.com/photo-1617137968427-85924c800a22?w=2000") center 35% / cover;
+    linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0.2) 100%),
+    url("https://images.unsplash.com/photo-1617137968427-85924c800a22?w=2000") center 35% / cover no-repeat;
 }
 
 .hero-content {
@@ -144,8 +341,9 @@ textarea:focus-visible {
 }
 
 .hero-content h1 {
-  font-size: clamp(56px, 7.6vw, 108px);
-  margin: 25px 0;
+  font-size: clamp(42px, 7.4vw, 108px);
+  margin: clamp(16px, 2.5vw, 25px) 0;
+  letter-spacing: 0.01em;
 }
 
 .hero-content h1 em,
@@ -157,25 +355,29 @@ textarea:focus-visible {
 }
 
 .hero-content p {
-  max-width: 420px;
+  max-width: 440px;
   color: #d9d9d9;
-  line-height: 1.9;
-  font-size: 15px;
+  line-height: 1.8;
+  font-size: clamp(14px, 1.4vw, 16px);
+  margin: 0;
 }
 
 .hero-button {
-  margin-top: 32px;
+  margin-top: clamp(24px, 3.5vw, 36px);
   display: inline-flex;
   align-items: center;
-  gap: 25px;
-  padding: 18px 26px;
+  justify-content: center;
+  gap: 20px;
+  min-height: 50px;
+  padding: 16px 28px;
   background: var(--gold);
   color: var(--ink);
   font-size: 11px;
-  letter-spacing: 1.8px;
+  letter-spacing: 2px;
   font-weight: 600;
+  text-transform: uppercase;
   border: 1px solid var(--gold);
-  transition: background .25s, color .25s, border-color .25s;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 
 .hero-button:hover {
@@ -186,30 +388,34 @@ textarea:focus-visible {
 
 .hero-caption {
   position: absolute;
-  bottom: 28px;
-  left: 7%;
-  right: 7%;
+  bottom: 24px;
+  left: max(5%, var(--safe-left));
+  right: max(5%, var(--safe-right));
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
   color: #bdbdbd;
-  font-size: 10px;
+  font-size: clamp(8px, 1vw, 10px);
   letter-spacing: 1.8px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(212, 175, 55, .4);
+  text-transform: uppercase;
+  padding-top: 14px;
+  border-top: 1px solid rgba(212, 175, 55, 0.4);
 }
 
-/* ============ Intro ============ */
-
+/* ==========================================================================
+   INTRO SECTION
+   ========================================================================== */
 .intro-section {
   text-align: center;
-  padding: 120px 20px;
+  padding: clamp(60px, 9vw, 120px) clamp(16px, 5vw, 24px);
   background: var(--paper);
 }
 
 .intro-section h2,
 .brand-statement h2 {
-  font-size: clamp(40px, 5.2vw, 66px);
-  margin: 22px 0;
+  font-size: clamp(32px, 5vw, 66px);
+  margin: 18px 0;
 }
 
 .intro-section h2 em {
@@ -220,42 +426,48 @@ textarea:focus-visible {
   max-width: 540px;
   margin: auto;
   color: var(--muted);
-  line-height: 1.9;
-  font-size: 15px;
+  line-height: 1.85;
+  font-size: clamp(14px, 1.4vw, 15px);
 }
 
-/* ============ Collections ============ */
-
+/* ==========================================================================
+   COLLECTIONS SECTION & GRID
+   ========================================================================== */
 .collection-section {
-  padding: 40px 7% 120px;
+  padding: clamp(30px, 4vw, 40px) max(5%, var(--safe-left)) clamp(60px, 8vw, 120px) max(5%, var(--safe-right));
   background: var(--paper);
 }
 
 .section-heading {
   display: flex;
   justify-content: space-between;
-  align-items: end;
-  margin-bottom: 34px;
-  padding-bottom: 22px;
+  align-items: flex-end;
+  margin-bottom: clamp(24px, 3.5vw, 36px);
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .section-heading h2 {
   font-family: var(--display);
-  font-size: 44px;
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 600;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
+  line-height: 1.15;
 }
 
 .text-link,
 .statement-link {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-size: 11px;
   letter-spacing: 1.6px;
   font-weight: 600;
-  transition: color .2s;
+  text-transform: uppercase;
+  min-height: var(--min-tap);
+  transition: color 0.2s ease;
 }
 
 .text-link:hover {
@@ -265,17 +477,17 @@ textarea:focus-visible {
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
+  gap: clamp(16px, 2vw, 24px);
 }
 
 .collection-card {
   position: relative;
   overflow: hidden;
-  height: 500px;
+  height: clamp(380px, 46vw, 500px);
   background: #1a1a1a;
-  color: white;
+  color: #ffffff;
   border-bottom: 2px solid transparent;
-  transition: border-color .3s;
+  transition: border-color 0.3s ease;
 }
 
 .collection-card:hover {
@@ -286,7 +498,7 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .6s;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .collection-card:hover img {
@@ -296,8 +508,9 @@ textarea:focus-visible {
 .collection-card::after {
   content: "";
   position: absolute;
-  inset: 30% 0 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, .88));
+  inset: 25% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.92));
+  pointer-events: none;
 }
 
 .collection-number,
@@ -315,71 +528,80 @@ textarea:focus-visible {
 }
 
 .collection-info {
-  bottom: 25px;
-  left: 23px;
-  right: 23px;
+  bottom: 22px;
+  left: 22px;
+  right: 22px;
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: flex-end;
+  gap: 12px;
 }
 
 .collection-info h3 {
   font-size: 15px;
   letter-spacing: 1.8px;
   font-weight: 600;
+  margin: 0 0 6px 0;
 }
 
 .collection-info p {
   font-size: 12px;
   color: #d6d6d6;
-  line-height: 1.6;
+  line-height: 1.5;
+  margin: 0;
 }
 
 .collection-arrow {
-  width: 44px;
-  height: 44px;
+  width: var(--min-tap);
+  height: var(--min-tap);
+  min-width: var(--min-tap);
+  min-height: var(--min-tap);
   border: 1px solid var(--gold);
   color: var(--gold);
   display: grid;
   place-items: center;
   border-radius: 50%;
-  transition: background .25s, color .25s;
+  flex-shrink: 0;
+  transition: background 0.25s, color 0.25s, transform 0.25s;
 }
 
 .collection-card:hover .collection-arrow {
   background: var(--gold);
   color: var(--ink);
+  transform: scale(1.05);
 }
 
-/* ============ Brand statement ============ */
-
+/* ==========================================================================
+   BRAND STATEMENT SECTION
+   ========================================================================== */
 .brand-statement {
-  padding: 120px 20px;
+  padding: clamp(70px, 10vw, 120px) clamp(16px, 5vw, 24px);
   text-align: center;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, .16), transparent 60%),
-    #000;
-  color: white;
+    radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.18), transparent 65%),
+    #000000;
+  color: #ffffff;
 }
 
 .statement-link {
-  margin-top: 25px;
-  padding-bottom: 9px;
+  margin-top: 24px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--gold);
   color: var(--gold);
 }
 
 .statement-link:hover {
-  color: #fff;
+  color: #ffffff;
 }
 
-/* ============ Benefits ============ */
-
+/* ==========================================================================
+   BENEFITS SECTION
+   ========================================================================== */
 .benefits-section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 70px 8%;
-  gap: 25px;
+  padding: clamp(45px, 6vw, 70px) max(5%, var(--safe-left)) clamp(45px, 6vw, 70px) max(5%, var(--safe-right));
+  gap: clamp(20px, 3vw, 36px);
   text-align: center;
   background: var(--ivory);
   border-bottom: 1px solid var(--line);
@@ -387,32 +609,37 @@ textarea:focus-visible {
 
 .benefits-section svg {
   color: var(--gold-deep);
-  margin: auto;
+  margin: 0 auto;
 }
 
 .benefits-section h3 {
   font-size: 14px;
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
+  margin: 14px 0 8px;
+  font-weight: 600;
 }
 
 .benefits-section p {
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
 }
 
-/* ============ Footer ============ */
-
+/* ==========================================================================
+   STORE FOOTER
+   ========================================================================== */
 .store-footer {
-  padding: 60px 7% 25px;
+  padding: clamp(45px, 6vw, 60px) max(5%, var(--safe-left)) calc(25px + var(--safe-bottom)) max(5%, var(--safe-right));
   background: var(--ink);
-  color: #fff;
+  color: #ffffff;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 30px;
 }
 
 .store-footer .brand-logo {
-  color: #fff;
+  color: #ffffff;
 }
 
 .store-footer p,
@@ -420,26 +647,38 @@ textarea:focus-visible {
   font-size: 10px;
   letter-spacing: 1.6px;
   color: #9a9a9a;
+  text-transform: uppercase;
 }
 
 .footer-links {
   display: flex;
-  gap: 24px;
-  justify-content: end;
+  gap: clamp(16px, 2.5vw, 24px);
+  justify-content: flex-end;
+  align-items: center;
   font-size: 13px;
   color: #e8e8e8;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  min-height: var(--min-tap);
+  display: inline-flex;
+  align-items: center;
 }
 
 .footer-copy {
   grid-column: 1 / -1;
-  border-top: 1px solid rgba(212, 175, 55, .35);
-  padding-top: 22px;
+  border-top: 1px solid rgba(212, 175, 55, 0.35);
+  padding-top: 20px;
+  line-height: 1.7;
 }
 
-/* ============ Authentication ============ */
-
+/* ==========================================================================
+   AUTHENTICATION PAGES
+   ========================================================================== */
 .auth-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--paper);
@@ -447,19 +686,20 @@ textarea:focus-visible {
 
 .auth-visual {
   min-height: 100vh;
-  padding: 12%;
+  min-height: 100dvh;
+  padding: clamp(30px, 8vw, 12%);
   display: flex;
-  align-items: end;
-  color: white;
+  align-items: flex-end;
+  color: #ffffff;
   background:
-    linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .15)),
-    url("https://images.unsplash.com/photo-1617137968427-85924c800a22?w=1200") center / cover;
+    linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.2) 100%),
+    url("https://images.unsplash.com/photo-1617137968427-85924c800a22?w=1200") center / cover no-repeat;
 }
 
 .register-visual {
   background:
-    linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .2)),
-    url("https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=1200") center / cover;
+    linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 100%),
+    url("https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=1200") center / cover no-repeat;
 }
 
 .auth-visual-content .eyebrow {
@@ -468,21 +708,23 @@ textarea:focus-visible {
 
 .auth-visual-content h1 {
   font-family: var(--display);
-  font-size: clamp(42px, 5.2vw, 70px);
+  font-size: clamp(36px, 4.8vw, 70px);
   line-height: 1.08;
   font-weight: 500;
   max-width: 540px;
+  margin: 14px 0 10px;
 }
 
 .auth-visual-content p {
   color: #d9d9d9;
-  line-height: 1.8;
+  line-height: 1.75;
   max-width: 390px;
   font-size: 14px;
+  margin: 0;
 }
 
 .auth-panel {
-  padding: 55px 10%;
+  padding: clamp(35px, 6vw, 55px) max(6%, var(--safe-left)) clamp(35px, 6vw, 55px) max(6%, var(--safe-right));
   display: flex;
   justify-content: center;
   align-items: center;
@@ -495,22 +737,24 @@ textarea:focus-visible {
 
 .auth-form-wrap .brand-logo {
   display: block;
-  margin-bottom: 65px;
+  margin-bottom: clamp(30px, 5vw, 65px);
 }
 
 .auth-form-wrap h2,
 .admin-login-card h1 {
   font-family: var(--display);
-  font-size: 42px;
+  font-size: clamp(32px, 4.5vw, 42px);
   font-weight: 600;
-  margin: 13px 0;
+  margin: 12px 0;
+  line-height: 1.15;
 }
 
 .auth-description,
 .admin-login-card > p {
   color: var(--muted);
   font-size: 13px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
+  line-height: 1.6;
 }
 
 .auth-form-wrap form,
@@ -521,60 +765,67 @@ textarea:focus-visible {
 
 .auth-form-wrap label,
 .admin-login-card label {
-  margin: 17px 0 8px;
+  margin: 16px 0 8px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .4px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
 }
 
 .auth-form-wrap input,
 .admin-login-card input {
   width: 100%;
-  padding: 14px;
-  background: #fff;
+  min-height: 48px;
+  padding: 14px 16px;
+  background: #ffffff;
   border: 1px solid #d6d6d6;
   outline: none;
   font-size: 14px;
   font-family: var(--body);
   border-radius: 0;
-  transition: border-color .2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .auth-form-wrap input:focus,
 .admin-login-card input:focus {
   border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
 }
 
 .password-field {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .password-field input {
-  padding-right: 50px;
+  padding-right: 52px;
 }
 
 .password-toggle {
   position: absolute;
-  right: 12px;
+  right: 4px;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
+  width: var(--min-tap);
+  height: var(--min-tap);
+  display: grid;
+  place-items: center;
+  background: transparent;
   border: 0;
   cursor: pointer;
-}
-
-.password-toggle svg {
-  width: 18px;
   color: var(--muted);
+  transition: color 0.2s ease;
 }
 
-.password-toggle:hover svg {
+.password-toggle:hover {
   color: var(--ink);
 }
 
 .auth-submit {
-  margin-top: 27px;
-  padding: 18px;
+  margin-top: 28px;
+  min-height: 52px;
+  padding: 16px 20px;
   border: 1px solid var(--ink);
   background: var(--ink);
   color: var(--gold);
@@ -584,8 +835,9 @@ textarea:focus-visible {
   font-size: 11px;
   letter-spacing: 1.8px;
   font-weight: 600;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background .25s, color .25s, border-color .25s;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 
 .auth-submit:hover {
@@ -595,7 +847,7 @@ textarea:focus-visible {
 }
 
 .auth-submit:disabled {
-  opacity: .6;
+  opacity: 0.6;
   cursor: wait;
 }
 
@@ -617,24 +869,26 @@ textarea:focus-visible {
   text-decoration-color: var(--gold);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
+  padding: 4px;
 }
 
 .admin-access {
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
   margin-top: 28px;
   font-size: 12px;
   color: var(--muted);
+  min-height: var(--min-tap);
+  width: 100%;
 }
 
 .admin-access svg {
   color: var(--gold-deep);
 }
 
-/* Inline message boxes (premium) */
-
+/* Inline message boxes */
 .form-error,
 .form-success {
   padding: 14px 16px;
@@ -665,30 +919,32 @@ textarea:focus-visible {
   margin-bottom: 25px;
 }
 
-/* ============ Admin login ============ */
-
+/* ==========================================================================
+   ADMIN LOGIN & DASHBOARD
+   ========================================================================== */
 .admin-login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(212, 175, 55, .18), transparent 55%),
-    #000;
+    radial-gradient(ellipse at 20% 0%, rgba(212, 175, 55, 0.18), transparent 55%),
+    #000000;
   display: grid;
   place-items: center;
-  padding: 25px;
+  padding: max(20px, var(--safe-top)) max(16px, var(--safe-right)) max(20px, var(--safe-bottom)) max(16px, var(--safe-left));
 }
 
 .admin-login-card {
   width: 100%;
   max-width: 460px;
-  padding: 55px;
+  padding: clamp(32px, 6vw, 55px);
   background: var(--paper);
   border-top: 3px solid var(--gold);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 
 .admin-login-card .brand-logo {
   display: block;
-  margin: 20px 0 45px;
+  margin: 20px 0 35px;
 }
 
 .admin-icon {
@@ -702,22 +958,25 @@ textarea:focus-visible {
 }
 
 .back-home {
-  display: block;
-  text-align: center;
-  margin-top: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 24px;
   font-size: 12px;
   color: var(--muted);
-  transition: color .2s;
+  min-height: var(--min-tap);
+  transition: color 0.2s ease;
 }
 
 .back-home:hover {
   color: var(--ink);
 }
 
-/* ============ Admin dashboard ============ */
-
+/* Admin layout */
 .admin-layout {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 260px 1fr;
   background: var(--ivory);
@@ -725,35 +984,37 @@ textarea:focus-visible {
 
 .admin-sidebar {
   background: var(--ink);
-  color: white;
+  color: #ffffff;
   padding: 35px 22px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  border-right: 1px solid rgba(212, 175, 55, .3);
+  gap: 8px;
+  border-right: 1px solid rgba(212, 175, 55, 0.3);
 }
 
 .admin-sidebar .brand-logo {
-  color: white;
-  margin-bottom: 55px;
+  color: #ffffff;
+  margin-bottom: 40px;
 }
 
 .admin-sidebar-label {
   font-size: 10px;
   color: var(--gold-deep);
   letter-spacing: 2.4px;
-  margin: 0 10px 13px;
+  margin: 0 10px 12px;
+  text-transform: uppercase;
 }
 
 .admin-nav {
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 13px 12px;
+  padding: 12px 14px;
   font-size: 13px;
   color: #cfcfcf;
   border-left: 2px solid transparent;
-  transition: background .2s, color .2s, border-color .2s;
+  min-height: var(--min-tap);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .admin-nav:hover,
@@ -765,12 +1026,17 @@ textarea:focus-visible {
 
 .admin-logout {
   margin-top: auto;
-  padding: 13px;
-  color: white;
-  border: 1px solid rgba(212, 175, 55, .5);
+  min-height: var(--min-tap);
+  padding: 12px 16px;
+  color: #ffffff;
+  border: 1px solid rgba(212, 175, 55, 0.5);
   background: transparent;
   cursor: pointer;
-  transition: background .2s, color .2s;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
 }
 
 .admin-logout:hover {
@@ -779,7 +1045,7 @@ textarea:focus-visible {
 }
 
 .admin-main {
-  padding: 45px 5%;
+  padding: clamp(24px, 4vw, 45px) max(5%, var(--safe-right)) clamp(30px, 4vw, 45px) max(5%, var(--safe-left));
   min-width: 0;
 }
 
@@ -787,16 +1053,19 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 30px;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--line);
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .admin-topbar h1,
 .admin-welcome h2 {
   font-family: var(--display);
-  font-size: 40px;
+  font-size: clamp(28px, 4vw, 40px);
   font-weight: 600;
-  margin: 10px 0;
+  margin: 8px 0;
+  line-height: 1.2;
 }
 
 .admin-user {
@@ -818,13 +1087,14 @@ textarea:focus-visible {
 }
 
 .admin-welcome {
-  padding: 38px 0;
+  padding: 30px 0;
 }
 
 .admin-welcome p {
   font-size: 14px;
   color: var(--muted);
   margin-bottom: 22px;
+  line-height: 1.6;
 }
 
 .admin-card-grid {
@@ -837,16 +1107,18 @@ textarea:focus-visible {
   background: var(--paper);
   border: 1px solid var(--line);
   border-top: 2px solid var(--ink);
-  padding: 26px;
+  padding: 24px;
   min-height: 180px;
-  transition: transform .25s, border-color .25s, box-shadow .25s;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 
 .admin-module:hover {
   transform: translateY(-4px);
   border-color: var(--gold);
   border-top-color: var(--gold);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .08);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
 }
 
 .admin-module > svg {
@@ -855,12 +1127,15 @@ textarea:focus-visible {
 
 .admin-module h3 {
   font-size: 15px;
-  margin: 18px 0 8px;
+  margin: 16px 0 8px;
+  font-weight: 600;
 }
 
 .admin-module p {
   font-size: 12px;
   color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
 }
 
 .admin-module span {
@@ -870,26 +1145,31 @@ textarea:focus-visible {
   font-size: 10px;
   letter-spacing: 1.2px;
   font-weight: 600;
-  margin-top: 22px;
+  margin-top: auto;
+  padding-top: 18px;
   color: var(--gold-deep);
+  text-transform: uppercase;
 }
 
-/* ============ Utility ============ */
-
+/* ==========================================================================
+   UTILITY & PLACEHOLDER STATES
+   ========================================================================== */
 .page-loader,
 .placeholder-page {
   min-height: 70vh;
+  min-height: 70dvh;
   display: grid;
   place-content: center;
   text-align: center;
   gap: 14px;
-  padding: 30px;
+  padding: 30px 16px;
 }
 
 .page-loader p,
 .placeholder-page p {
   color: var(--muted);
   font-size: 14px;
+  margin: 0;
 }
 
 .loader-ring {
@@ -899,7 +1179,7 @@ textarea:focus-visible {
   border: 3px solid #e8e8e8;
   border-top-color: var(--gold);
   border-radius: 50%;
-  animation: spin .8s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes spin {
@@ -908,56 +1188,42 @@ textarea:focus-visible {
 
 .placeholder-page h1 {
   font-family: var(--display);
-  font-size: 46px;
+  font-size: clamp(32px, 5vw, 46px);
   font-weight: 600;
 }
 
-/* ============ Premium dialog message box ============
-   Reusable for success / error / confirm messages.
-   Usage:
-   <div className="elan-overlay" role="alertdialog" aria-modal="true">
-     <div className="elan-dialog">
-       <div className="elan-dialog-accent" />
-       <div className="elan-dialog-body">
-         <div className="elan-dialog-icon"><Check size={28} /></div>
-         <h2 className="elan-dialog-title">Order placed</h2>
-         <p className="elan-dialog-text">Thank you for shopping with ÉLAN.</p>
-         <div className="elan-dialog-actions">
-           <button className="elan-btn elan-btn-ghost">Cancel</button>
-           <button className="elan-btn">Continue</button>
-         </div>
-       </div>
-     </div>
-   </div>
-*/
-
+/* ==========================================================================
+   PREMIUM DIALOG MESSAGE BOX
+   ========================================================================== */
 .elan-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  background: rgba(0, 0, 0, .72);
-  backdrop-filter: blur(4px);
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .elan-dialog {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   background: var(--paper);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
-  animation: elan-pop .22s ease-out both;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  animation: elan-pop 0.22s ease-out both;
+  overflow: hidden;
 }
 
 .elan-dialog-accent {
   height: 4px;
-  background: linear-gradient(90deg, #000, var(--gold), #000);
+  background: linear-gradient(90deg, #000000, var(--gold), #000000);
 }
 
 .elan-dialog-body {
-  padding: 34px 32px;
+  padding: clamp(26px, 5vw, 36px) clamp(20px, 4vw, 32px);
   text-align: center;
 }
 
@@ -974,15 +1240,17 @@ textarea:focus-visible {
 
 .elan-dialog-title {
   font-family: var(--display);
-  font-size: 32px;
+  font-size: clamp(26px, 4vw, 32px);
   font-weight: 600;
   color: var(--ink);
+  margin: 0;
+  line-height: 1.2;
 }
 
 .elan-dialog-text {
-  margin-top: 12px;
+  margin: 12px 0 0;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--muted);
 }
 
@@ -994,6 +1262,7 @@ textarea:focus-visible {
 }
 
 .elan-btn {
+  min-height: 48px;
   padding: 14px 26px;
   background: var(--ink);
   color: var(--gold);
@@ -1001,8 +1270,12 @@ textarea:focus-visible {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background .2s, color .2s, border-color .2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .elan-btn:hover {
@@ -1024,149 +1297,46 @@ textarea:focus-visible {
 }
 
 @keyframes elan-pop {
-  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
   to   { opacity: 1; transform: none; }
 }
 
-/* ============ Responsive ============ */
-
-@media (max-width: 900px) {
+/* ==========================================================================
+   RESPONSIVE ADAPTATIONS: TABLETS (<= 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
   .store-header {
     padding: 0 4%;
   }
 
   .store-nav {
-    gap: 15px;
+    gap: 18px;
   }
 
-  .auth-page {
-    grid-template-columns: 1fr;
-  }
-
-  .auth-visual {
-    min-height: 300px;
-  }
-
-  .auth-panel {
-    padding: 50px 8%;
+  .collection-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .admin-card-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  .collection-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
-@media (max-width: 600px) {
-  .store-header {
-    height: 70px;
-  }
-
-  .brand-logo {
-    font-size: 27px;
-  }
-
-  .store-nav {
-    display: none;
-  }
-
-  .header-actions {
-    gap: 13px;
-  }
-
-  .header-account {
-    font-size: 10px;
-  }
-
-  .hero-section {
-    min-height: 600px;
-    padding: 12% 7%;
-    background-position: 60% center;
-  }
-
-  .hero-content h1 {
-    font-size: 58px;
-  }
-
-  .hero-caption {
-    font-size: 8px;
-  }
-
-  .intro-section {
-    padding: 80px 20px;
-  }
-
-  .collection-section {
-    padding: 25px 6% 70px;
-  }
-
-  .section-heading {
-    align-items: start;
-    gap: 15px;
-    flex-direction: column;
-  }
-
-  .section-heading h2 {
-    font-size: 34px;
-  }
-
-  .collection-grid {
+/* ==========================================================================
+   RESPONSIVE ADAPTATIONS: MOBILE LANDSCAPE / COMPACT TABLET (<= 900px)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .auth-page {
     grid-template-columns: 1fr;
-  }
-
-  .collection-card {
-    height: 420px;
-  }
-
-  .brand-statement {
-    padding: 80px 15px;
-  }
-
-  .benefits-section {
-    grid-template-columns: 1fr;
-    padding: 45px 8%;
-  }
-
-  .store-footer {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-links {
-    justify-content: start;
-    flex-wrap: wrap;
-  }
-
-  .footer-copy {
-    grid-column: auto;
-    line-height: 1.8;
   }
 
   .auth-visual {
-    min-height: 260px;
-  }
-
-  .auth-visual-content h1 {
-    font-size: 40px;
+    min-height: 280px;
+    padding: 30px 6%;
   }
 
   .auth-panel {
-    padding: 45px 7%;
-  }
-
-  .auth-form-wrap .brand-logo {
-    margin-bottom: 35px;
-  }
-
-  .form-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .admin-login-card {
-    padding: 35px 25px;
+    padding: 45px 6%;
   }
 
   .admin-layout {
@@ -1176,75 +1346,171 @@ textarea:focus-visible {
   .admin-sidebar {
     padding: 20px;
     border-right: 0;
-    border-bottom: 1px solid rgba(212, 175, 55, .3);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
   }
 
   .admin-sidebar .brand-logo {
-    margin-bottom: 15px;
+    margin-bottom: 16px;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE ADAPTATIONS: MOBILE PHONES (<= 600px)
+   ========================================================================== */
+@media (max-width: 600px) {
+  .store-header {
+    height: 70px;
+    padding: 0 4%;
   }
 
-  .admin-sidebar-label {
-    margin-top: 12px;
+  .brand-logo {
+    font-size: 26px;
   }
 
-  .admin-nav {
-    padding: 10px;
+  /* Compact header navigation for mobile */
+  .store-nav {
+    display: none;
   }
 
-  .admin-main {
-    padding: 25px 5%;
+  .header-actions {
+    gap: 10px;
   }
 
-  .admin-topbar h1 {
-    font-size: 30px;
+  .header-account {
+    font-size: 10px;
+  }
+
+  .hero-section {
+    min-height: clamp(520px, 80dvh, 680px);
+    padding: 24% 6% 18%;
+    background-position: 65% center;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(38px, 11vw, 54px);
+  }
+
+  .hero-button {
+    width: 100%;
+  }
+
+  .hero-caption {
+    font-size: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .intro-section {
+    padding: 70px 16px;
+  }
+
+  .collection-section {
+    padding: 25px 4% 70px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .collection-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .collection-card {
+    height: 420px;
+  }
+
+  .brand-statement {
+    padding: 75px 16px;
+  }
+
+  .benefits-section {
+    grid-template-columns: 1fr;
+    padding: 45px 6%;
+    gap: 32px;
+  }
+
+  .store-footer {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 45px 5% calc(25px + var(--safe-bottom));
+  }
+
+  .footer-links {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .footer-copy {
+    grid-column: auto;
+    line-height: 1.8;
+  }
+
+  .auth-visual {
+    min-height: 240px;
+  }
+
+  .auth-visual-content h1 {
+    font-size: 34px;
+  }
+
+  .auth-panel {
+    padding: 35px 5%;
+  }
+
+  .auth-form-wrap .brand-logo {
+    margin-bottom: 28px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .admin-login-card {
+    padding: 32px 20px;
   }
 
   .admin-card-grid {
     grid-template-columns: 1fr;
   }
 
+  .admin-main {
+    padding: 24px 4%;
+  }
+
   .elan-dialog-body {
-    padding: 28px 22px;
+    padding: 26px 18px;
   }
 
   .elan-dialog-actions {
     flex-direction: column-reverse;
+    gap: 10px;
+  }
+
+  .elan-btn {
+    width: 100%;
   }
 }
 
-/* ============ Cart badge ============ */
-
-.header-cart {
-  position: relative;
-}
-
-.header-cart-count {
-  position: absolute;
-  top: -9px;
-  right: -10px;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--gold);
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: 50px;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-}
-
+/* ==========================================================================
+   REDUCED MOTION PREFERENCE
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .elan-dialog,
-  .loader-ring {
-    animation-duration: 0s;
+  html {
+    scroll-behavior: auto;
   }
 
-  .collection-card img,
-  .admin-module {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

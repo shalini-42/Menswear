@@ -1,281 +1,834 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, ArrowUpRight, Heart, ShoppingBag, Star,
-  Gem, Shirt, Scissors, ShieldCheck,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  ShoppingBag,
+  Star,
+  Sparkles,
+  Menu,
+  Check,
 } from "lucide-react";
 import useHomeData from "./useHomeData";
 import "./Home.css";
 
-/* Put your own campaign photos in /public/images/home/ and set the paths here. */
-const IMG = {
-  hero: "https://images.unsplash.com/photo-1594938291221-94f18cbb5660?q=80&w=580&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",               // model in black tailored shirt, model on the RIGHT, space on the left
-  campaign: "https://images.unsplash.com/photo-1621072156002-e2fccdc0b176?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",       // model in white/beige shirt, architectural setting
-  office: "https://plus.unsplash.com/premium_photo-1723925110801-110c00d392a3?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-  everyday: "https://images.unsplash.com/photo-1618786177957-29d9b6b26d8a?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-  evening: "https://images.unsplash.com/photo-1763610452494-e4c2acc57690?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+const money = (value) => {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  if (!Number.isFinite(number)) return null;
+  return `₹${number.toLocaleString("en-IN")}`;
 };
 
-/* Set `link` only to shop filters that exist in your app (e.g. "/shop?category=formal"). */
-const occasions = [
-  { name: "The Office Edit", text: "Premium formal shirts for professional occasions.", image: IMG.office, link: "/shop" },
-  { name: "Everyday Essentials", text: "Relaxed and versatile casual shirts.", image: IMG.everyday, link: "/shop" },
-  { name: "The Evening Edit", text: "Sophisticated styles for special occasions.", image: IMG.evening, link: "/shop" },
-];
-
-const benefits = [
-  { Icon: Gem, title: "Quality first" },
-  { Icon: Shirt, title: "Comfort always" },
-  { Icon: Scissors, title: "Refined design" },
-  { Icon: ShieldCheck, title: "Secure shopping" },
-];
-
-const money = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
-
-function Img({ src, alt, ...rest }) {
-  const [bad, setBad] = useState(!src);
-  return bad ? <div className="hm-imgfb" role="img" aria-label={alt} /> :
-    <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(true)} {...rest} />;
-}
-
-function Reveal({ children, className = "", delay = 0 }) {
+function Reveal({ children, className = "" }) {
   const ref = useRef(null);
+
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!("IntersectionObserver" in window)) return el.classList.add("is-in");
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); }
-    }, { threshold: 0.12 });
-    io.observe(el);
-    return () => io.disconnect();
+    const element = ref.current;
+    if (!element) return;
+
+    if (!("IntersectionObserver" in window)) {
+      element.classList.add("is-visible");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          element.classList.add("is-visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
-  return <div ref={ref} className={`hm-reveal ${className}`} style={{ "--d": `${delay}ms` }}>{children}</div>;
-}
 
-function Head({ label, title, sub, to, cta, light }) {
   return (
-    <Reveal className={`hm-head ${light ? "hm-head--light" : ""}`}>
-      <div>
-        {label && <span className="hm-label">{label}</span>}
-        <h2>{title}</h2>
-        {sub && <p>{sub}</p>}
-      </div>
-      {to && <Link to={to} className="hm-link">{cta} <ArrowRight size={15} /></Link>}
-    </Reveal>
-  );
-}
-
-function ProductCard({ p, tag, onCart, onWish }) {
-  const sale = p.salePrice && Number(p.salePrice) < p.price;
-  const off = sale ? Math.round((1 - Number(p.salePrice) / p.price) * 100) : 0;
-  return (
-    <article className="hm-product">
-      <div className="hm-product__media">
-        <Link to={p.link} tabIndex={-1} aria-hidden="true"><Img src={p.image} alt="" /></Link>
-        <span className="hm-product__tag">{tag}</span>
-        <button className="hm-wish" aria-label={`Add ${p.name} to wishlist`} onClick={() => onWish(p)}>
-          <Heart size={17} strokeWidth={1.4} />
-        </button>
-        <button className="hm-bag" onClick={() => onCart(p)}>
-          <ShoppingBag size={15} strokeWidth={1.5} /> Add to bag
-        </button>
-      </div>
-      <Link to={p.link} className="hm-product__info">
-        <h3>{p.name}</h3>
-        <div className="hm-price">
-          {sale ? (<><strong>{money(p.salePrice)}</strong><s>{money(p.price)}</s><em>{off}% off</em></>)
-                : <strong>{money(p.price)}</strong>}
-        </div>
-        {p.sizes.length > 0 && <div className="hm-sizes">{p.sizes.join("  ·  ")}</div>}
-      </Link>
-    </article>
-  );
-}
-
-function Products({ items, loading, tag, data }) {
-  if (loading) return <div className="hm-products">{Array.from({ length: 4 }, (_, i) => <div className="hm-skel" key={i} />)}</div>;
-  if (!items.length) return null;
-  return (
-    <div className="hm-products">
-      {items.slice(0, 8).map((p, i) => (
-        <Reveal key={p.id} delay={(i % 4) * 80}>
-          <ProductCard p={p} tag={tag} onCart={data.addToCart} onWish={data.toggleWishlist} />
-        </Reveal>
-      ))}
+    <div ref={ref} className={`elan-reveal ${className}`}>
+      {children}
     </div>
   );
 }
 
-function Newsletter({ subscribe, notify }) {
-  const [email, setEmail] = useState("");
-  const [msg, setMsg] = useState({ ok: true, text: "" });
-  const [busy, setBusy] = useState(false);
-  if (!subscribe) return null; // shown only when an existing newsletter API is wired in useHomeData.js
+function ProductImage({ src, alt, className = "" }) {
+  const [failed, setFailed] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg({ ok: false, text: "Please enter a valid email address." });
-    setBusy(true);
-    try {
-      await subscribe(email);
-      setMsg({ ok: true, text: "Thank you. You're on the list." });
-      notify("success", "You're subscribed.");
-      setEmail("");
-    } catch { setMsg({ ok: false, text: "Something went wrong. Please try again." }); }
-    setBusy(false);
-  };
+  useEffect(() => setFailed(false), [src]);
+
+  if (!src || failed) {
+    return (
+      <div className={`elan-image-fallback ${className}`} aria-label={alt}>
+        <span>ÉLAN</span>
+      </div>
+    );
+  }
+
   return (
-    <section className="hm-news">
-      <Reveal className="hm-wrap hm-news__inner">
-        <h2>A more refined wardrobe starts here.</h2>
-        <p>Be the first to discover new arrivals and selected collections.</p>
-        <form onSubmit={submit} noValidate>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" aria-label="Email address" />
-          <button className="hm-btn hm-btn--gold" disabled={busy}>{busy ? "Subscribing…" : "Subscribe"}</button>
+    <img
+      src={src}
+      alt={alt || ""}
+      className={className}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function SectionHeading({ eyebrow, title, subtitle, light = false, link }) {
+  return (
+    <div className={`elan-section-heading ${light ? "is-light" : ""}`}>
+      <div>
+        {eyebrow && <span className="elan-eyebrow">{eyebrow}</span>}
+        <h2>{title}</h2>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+
+      {link && (
+        <Link to={link} className="elan-text-link">
+          Explore all <ArrowUpRight size={17} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function useRail() {
+  const ref = useRef(null);
+  const [left, setLeft] = useState(false);
+  const [right, setRight] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const update = () => {
+      setLeft(element.scrollLeft > 8);
+      setRight(
+        element.scrollLeft + element.clientWidth <
+          element.scrollWidth - 8
+      );
+    };
+
+    update();
+    element.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+
+    return () => {
+      element.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const move = (direction) => {
+    const element = ref.current;
+    if (!element) return;
+
+    element.scrollBy({
+      left: direction * Math.max(element.clientWidth * 0.8, 280),
+      behavior: "smooth",
+    });
+  };
+
+  return { ref, left, right, move };
+}
+
+function RailControls({ rail }) {
+  return (
+    <div className="elan-rail-controls">
+      <button
+        type="button"
+        onClick={() => rail.move(-1)}
+        disabled={!rail.left}
+        aria-label="Previous items"
+      >
+        <ChevronLeft size={19} />
+      </button>
+      <button
+        type="button"
+        onClick={() => rail.move(1)}
+        disabled={!rail.right}
+        aria-label="Next items"
+      >
+        <ChevronRight size={19} />
+      </button>
+    </div>
+  );
+}
+
+function ProductCard({ product, tag, onCart, onWish }) {
+  const [wishActive, setWishActive] = useState(false);
+  const [adding, setAdding] = useState(false);
+
+  const price = money(product.price);
+  const salePrice = money(product.salePrice);
+  const hasSale =
+    salePrice &&
+    Number(product.salePrice) > 0 &&
+    Number(product.salePrice) < Number(product.price);
+
+  const productUrl = product.link || `/product/${product.slug || product.id}`;
+
+  const handleWishlist = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    try {
+      await onWish?.(product);
+      setWishActive((value) => !value);
+    } catch {
+      // The hook already dispatches the error notification.
+    }
+  };
+
+  const handleCart = async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (adding) return;
+
+    setAdding(true);
+    try {
+      await onCart?.(product);
+    } catch {
+      // The hook already dispatches the error notification.
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  return (
+    <article className="elan-product-card">
+      <div className="elan-product-media">
+        <Link to={productUrl} className="elan-product-image-link">
+          <ProductImage
+            src={product.image}
+            alt={product.name}
+            className="elan-product-image"
+          />
+        </Link>
+
+        {tag && <span className="elan-product-tag">{tag}</span>}
+
+        {hasSale && (
+          <span className="elan-sale-tag">
+            {Math.round(
+              (1 - Number(product.salePrice) / Number(product.price)) * 100
+            )}
+            % OFF
+          </span>
+        )}
+
+        <button
+          type="button"
+          className={`elan-wishlist ${wishActive ? "active" : ""}`}
+          onClick={handleWishlist}
+          aria-label={`Add ${product.name} to wishlist`}
+        >
+          <Heart
+            size={18}
+            fill={wishActive ? "currentColor" : "none"}
+          />
+        </button>
+
+        <button
+          type="button"
+          className="elan-add-bag"
+          onClick={handleCart}
+          disabled={adding}
+        >
+          <ShoppingBag size={16} />
+          {adding ? "Adding..." : "Add to bag"}
+        </button>
+      </div>
+
+      <div className="elan-product-info">
+        <Link to={productUrl}>
+          <h3>{product.name}</h3>
+        </Link>
+
+        {(hasSale || price) && (
+          <div className="elan-product-prices">
+            {hasSale && <strong>{salePrice}</strong>}
+            {price && (
+              <span className={hasSale ? "old-price" : ""}>
+                {price}
+              </span>
+            )}
+          </div>
+        )}
+
+        {Array.isArray(product.sizes) && product.sizes.length > 0 && (
+          <p className="elan-product-sizes">
+            {product.sizes.join(" · ")}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function ProductRail({
+  title,
+  eyebrow,
+  subtitle,
+  products,
+  tag,
+  onCart,
+  onWish,
+  id,
+  dark = false,
+}) {
+  const rail = useRail();
+
+  if (!products?.length) return null;
+
+  return (
+    <section
+      className={`elan-section ${dark ? "elan-section-dark" : "elan-section-light"}`}
+      id={id}
+    >
+      <div className="elan-container">
+        <div className="elan-heading-row">
+          <SectionHeading
+            eyebrow={eyebrow}
+            title={title}
+            subtitle={subtitle}
+            light={!dark}
+            link="/shop"
+          />
+          <RailControls rail={rail} />
+        </div>
+
+        <div className="elan-product-rail" ref={rail.ref}>
+          {products.map((product) => (
+            <div className="elan-product-slide" key={product.id}>
+              <ProductCard
+                product={product}
+                tag={tag}
+                onCart={onCart}
+                onWish={onWish}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HeroCarousel({ products }) {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStart = useRef(null);
+
+  const slides = useMemo(() => {
+    return products
+      .filter((product) => product?.id && product?.name && product?.image)
+      .slice(0, 3);
+  }, [products]);
+
+  useEffect(() => {
+    setActive(0);
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (paused || slides.length < 2) return undefined;
+
+    const timer = window.setInterval(() => {
+      setActive((current) => (current + 1) % slides.length);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const go = (direction) => {
+    setActive((current) =>
+      (current + direction + slides.length) % slides.length
+    );
+  };
+
+  if (!slides.length) {
+    return (
+      <section className="elan-hero elan-hero-empty">
+        <div className="elan-hero-empty-content">
+          <span className="elan-eyebrow">ÉLAN · THE MODERN GENTLEMAN</span>
+          <h1>
+            THE ART OF
+            <br />
+            <em>MODERN ELEGANCE</em>
+          </h1>
+          <p>Discover the collection.</p>
+          <Link to="/shop" className="elan-gold-button">
+            Explore the shop <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  const current = slides[active];
+
+  return (
+    <section
+      className="elan-hero"
+      aria-label="Featured ÉLAN products"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(event) => {
+        touchStart.current = event.touches[0].clientX;
+      }}
+      onTouchEnd={(event) => {
+        if (touchStart.current === null) return;
+        const delta = event.changedTouches[0].clientX - touchStart.current;
+        if (Math.abs(delta) > 45) go(delta < 0 ? 1 : -1);
+        touchStart.current = null;
+      }}
+    >
+      <div className="elan-hero-bg-glow" />
+
+      <div className="elan-hero-stage">
+        {slides.map((product, index) => {
+          const offset =
+            index === active
+              ? "active"
+              : index === (active + 1) % slides.length
+              ? "next"
+              : index === (active - 1 + slides.length) % slides.length
+              ? "previous"
+              : "hidden";
+
+          return (
+            <Link
+              to={product.link || `/product/${product.slug || product.id}`}
+              key={product.id}
+              className={`elan-hero-product elan-hero-product-${offset}`}
+              aria-hidden={offset !== "active"}
+              tabIndex={offset === "active" ? 0 : -1}
+            >
+              <ProductImage
+                src={product.image}
+                alt={product.name}
+                className="elan-hero-product-image"
+              />
+            </Link>
+          );
+        })}
+      </div>
+
+      <div className="elan-hero-shade" />
+
+      <div className="elan-container elan-hero-content">
+        <div className="elan-hero-copy" key={current.id}>
+          <span className="elan-eyebrow">
+            ÉLAN · THE MODERN GENTLEMAN
+          </span>
+
+          <div className="elan-hero-line" />
+
+          <p className="elan-hero-kicker">
+            A NEW PERSPECTIVE ON STYLE
+          </p>
+
+          <h1>
+            THE ART OF
+            <br />
+            <em>MODERN ELEGANCE</em>
+          </h1>
+
+          <p className="elan-hero-description">
+            Discover considered design, distinctive details and
+            contemporary essentials from the ÉLAN collection.
+          </p>
+
+          <div className="elan-hero-featured">
+            <span>IN THE SPOTLIGHT</span>
+            <strong>{current.name}</strong>
+            {money(current.salePrice || current.price) && (
+              <b>{money(current.salePrice || current.price)}</b>
+            )}
+          </div>
+
+          <div className="elan-hero-actions">
+            <Link
+              to={current.link || `/product/${current.slug || current.id}`}
+              className="elan-gold-button"
+            >
+              Discover this piece <ArrowRight size={17} />
+            </Link>
+
+            <Link to="/shop" className="elan-outline-button">
+              Explore all collections
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="elan-hero-bottom">
+        <div className="elan-hero-counter">
+          <strong>0{active + 1}</strong>
+          <span />
+          <small>0{slides.length}</small>
+        </div>
+
+        <div className="elan-hero-dots">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              className={active === index ? "active" : ""}
+              onClick={() => setActive(index)}
+              aria-label={`Show slide ${index + 1}`}
+            />
+          ))}
+        </div>
+
+        <div className="elan-hero-arrows">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous slide">
+            <ChevronLeft size={21} />
+          </button>
+          <button type="button" onClick={() => go(1)} aria-label="Next slide">
+            <ChevronRight size={21} />
+          </button>
+        </div>
+      </div>
+
+      <div className="elan-hero-side-label">ÉLAN · EST. IN ELEGANCE</div>
+    </section>
+  );
+}
+
+function CollectionSection({ categories }) {
+  if (!categories?.length) return null;
+
+  return (
+    <section className="elan-section elan-section-dark" id="collections">
+      <div className="elan-container">
+        <SectionHeading
+          eyebrow="DISCOVER ÉLAN"
+          title="Collections with character."
+          subtitle="Explore the categories available in our store."
+          link="/shop"
+        />
+
+        <div className="elan-collection-grid">
+          {categories.map((category, index) => (
+            <Reveal key={category.id}>
+              <Link
+                to={category.link || `/shop?category=${encodeURIComponent(category.slug || category.id)}`}
+                className="elan-collection-card"
+              >
+                <div className="elan-collection-image-wrap">
+                  {category.image ? (
+                    <ProductImage
+                      src={category.image}
+                      alt={category.name}
+                      className="elan-collection-image"
+                    />
+                  ) : (
+                    <div className="elan-collection-abstract">
+                      <span>É</span>
+                    </div>
+                  )}
+                  <span className="elan-collection-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="elan-collection-arrow">
+                    <ArrowUpRight size={20} />
+                  </span>
+                </div>
+                <div className="elan-collection-info">
+                  <h3>{category.name}</h3>
+                  {category.description && <p>{category.description}</p>}
+                  <span>Explore collection <ArrowRight size={14} /></span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FragranceSection({ products, onCart, onWish }) {
+  if (!products?.length) return null;
+
+  return (
+    <section className="elan-fragrance-section" id="fragrance">
+      <div className="elan-fragrance-orb" />
+      <div className="elan-container">
+        <div className="elan-fragrance-intro">
+          <span className="elan-eyebrow">THE FRAGRANCE EDIT</span>
+          <h2>
+            A presence
+            <br />
+            <em>that lingers.</em>
+          </h2>
+          <p>
+            Explore fragrance products currently available in the ÉLAN store.
+          </p>
+          <Link to="/shop" className="elan-outline-button">
+            Explore the shop <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        <div className="elan-fragrance-products">
+          {products.slice(0, 3).map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              tag="Fragrance"
+              onCart={onCart}
+              onWish={onWish}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ReviewsSection({ reviews }) {
+  if (!reviews?.length) return null;
+
+  return (
+    <section className="elan-section elan-section-ivory" id="reviews">
+      <div className="elan-container">
+        <SectionHeading
+          eyebrow="CUSTOMER EXPERIENCES"
+          title="Words that matter."
+          subtitle="Experiences shared by our customers."
+        />
+
+        <div className="elan-review-grid">
+          {reviews.slice(0, 3).map((review) => (
+            <Reveal key={review.id}>
+              <article className="elan-review-card">
+                <div className="elan-review-stars">
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <Star
+                      key={index}
+                      size={15}
+                      fill={index < Number(review.rating) ? "currentColor" : "none"}
+                    />
+                  ))}
+                </div>
+                {review.title && <h3>{review.title}</h3>}
+                <p>{review.text}</p>
+                <div className="elan-review-author">
+                  <strong>{review.name}</strong>
+                  {review.isVerified && <span><Check size={12} /> Verified purchase</span>}
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NewsletterSection({ subscribe, notify }) {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      if (typeof subscribe !== "function") {
+        throw new Error("Newsletter subscription is unavailable.");
+      }
+      await subscribe(email);
+      setMessage("Thank you. Your subscription has been received.");
+      setEmail("");
+      notify?.("success", "Newsletter subscription completed.");
+    } catch {
+      setMessage("We could not complete your subscription. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="elan-newsletter">
+      <div className="elan-container elan-newsletter-inner">
+        <span className="elan-eyebrow">THE ÉLAN LETTER</span>
+        <h2>Stay in the know.</h2>
+        <p>Receive updates about collections and new arrivals.</p>
+
+        <form onSubmit={submit}>
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="Your email address"
+            aria-label="Your email address"
+            required
+          />
+          <button type="submit" disabled={busy}>
+            {busy ? "Please wait..." : "Subscribe"}
+            <ArrowRight size={16} />
+          </button>
         </form>
-        <span className={`hm-news__msg ${msg.ok ? "" : "is-err"}`} role="status">{msg.text}</span>
-      </Reveal>
+
+        {message && <p className="elan-newsletter-message">{message}</p>}
+      </div>
     </section>
   );
 }
 
 export default function Home() {
   const data = useHomeData();
-  const { categories, featured, newArrivals, reviews, loading } = data;
+
+  const {
+    categories = [],
+    featured = [],
+    newArrivals = [],
+    reviews = [],
+    loading = false,
+  } = data || {};
+
+  const allProducts = useMemo(() => {
+    const combined = [...featured, ...newArrivals];
+    const unique = new Map();
+
+    combined.forEach((product) => {
+      if (
+        product?.id &&
+        product?.name &&
+        product?.image &&
+        product.isActive !== false
+      ) {
+        unique.set(product.id, product);
+      }
+    });
+
+    return [...unique.values()];
+  }, [featured, newArrivals]);
+
+  const fragranceProducts = useMemo(() => {
+    return allProducts.filter((product) => {
+      const category = String(product.category || "").toLowerCase();
+      const name = String(product.name || "").toLowerCase();
+
+      return (
+        category.includes("perfume") ||
+        category.includes("fragrance") ||
+        name.includes("perfume") ||
+        name.includes("fragrance") ||
+        name.includes("parfum")
+      );
+    });
+  }, [allProducts]);
+
+  const heroProducts = useMemo(() => {
+    const candidates = [...featured, ...newArrivals];
+    const unique = new Map();
+
+    candidates.forEach((product) => {
+      if (
+        product?.id &&
+        product?.name &&
+        product?.image &&
+        product.isActive !== false
+      ) {
+        unique.set(product.id, product);
+      }
+    });
+
+    return [...unique.values()].slice(0, 3);
+  }, [featured, newArrivals]);
 
   return (
-    <main className="hm">
-      {/* HERO */}
-      <section className="hm-hero">
-        <div className="hm-hero__media"><Img src={IMG.hero} alt="Model wearing a tailored black shirt" loading="eager" fetchpriority="high" /></div>
-        <div className="hm-hero__shade" />
-        <div className="hm-wrap hm-hero__inner">
-          <div className="hm-hero__copy">
-            <span className="hm-label">The art of modern menswear</span>
-            <h1>Style is<br />an attitude.</h1>
-            <p>Discover a refined collection of men's shirts, designed for effortless confidence and timeless style.</p>
-            <div className="hm-hero__actions">
-              <Link to="/shop" className="hm-btn hm-btn--gold">Explore the collection</Link>
-              <a href="#new-arrivals" className="hm-link hm-link--light">Discover new arrivals <ArrowRight size={15} /></a>
-            </div>
-          </div>
+    <main className="elan-home">
+      <HeroCarousel products={heroProducts} />
+
+      {!loading && (
+        <div className="elan-trust-strip">
+          <span>ÉLAN</span>
+          <i />
+          <p>CONTEMPORARY MENSWEAR · DISTINCTIVE FRAGRANCES</p>
+          <i />
+          <span>THE ART OF ELEGANCE</span>
+        </div>
+      )}
+
+      <CollectionSection categories={categories} />
+
+      <ProductRail
+        id="featured"
+        eyebrow="SELECTED FOR YOU"
+        title="The signature selection."
+        subtitle="Products marked as Featured in your store."
+        products={featured.filter((p) => p.image && p.name)}
+        tag="Featured"
+        onCart={data?.addToCart}
+        onWish={data?.toggleWishlist}
+        dark
+      />
+
+      <FragranceSection
+        products={fragranceProducts}
+        onCart={data?.addToCart}
+        onWish={data?.toggleWishlist}
+      />
+
+      <ProductRail
+        id="new-arrivals"
+        eyebrow="FRESH PERSPECTIVES"
+        title="Just arrived."
+        subtitle="The latest products marked as New Arrival in your database."
+        products={newArrivals.filter((p) => p.image && p.name)}
+        tag="New arrival"
+        onCart={data?.addToCart}
+        onWish={data?.toggleWishlist}
+      />
+
+      <section className="elan-manifesto">
+        <div className="elan-manifesto-inner">
+          <span className="elan-eyebrow">THE ÉLAN POINT OF VIEW</span>
+          <h2>
+            Less, but
+            <br />
+            <em>exceptional.</em>
+          </h2>
+          <p>
+            A considered approach to modern dressing. Distinctive pieces,
+            thoughtful details and a personal sense of style.
+          </p>
+          <Link to="/shop" className="elan-gold-button">
+            Discover ÉLAN <ArrowRight size={17} />
+          </Link>
         </div>
       </section>
 
-      {/* PHILOSOPHY */}
-      <section className="hm-sec hm-sec--ivory hm-philo">
-        <Reveal className="hm-wrap hm-philo__grid">
-          <div><span className="hm-label">Our philosophy</span><h2>Less, but better.</h2></div>
-          <div className="hm-philo__text">
-            <span className="hm-rule" />
-            <p>Thoughtfully selected styles. Refined details. Everyday comfort. Discover shirts that bring sophistication to every occasion.</p>
-          </div>
-        </Reveal>
-      </section>
+      <ReviewsSection reviews={reviews} />
 
-      {/* COLLECTIONS (real categories) */}
-      {(loading || categories.length > 0) && (
-        <section className="hm-sec">
-          <div className="hm-wrap">
-            <Head label="Shop the collection" title="Discover your style" to="/shop" cta="View all" />
-            <div className="hm-cats">
-              {loading ? Array.from({ length: 4 }, (_, i) => <div className="hm-skel" key={i} />) :
-                categories.slice(0, 4).map((c, i) => (
-                  <Reveal key={c.id} delay={i * 100} className="hm-cats__cell">
-                    <Link to={c.link} className="hm-cat">
-                      <Img src={c.image} alt={c.name} />
-                      <div className="hm-cat__shade" />
-                      <div className="hm-cat__info"><h3>{c.name}</h3><span>Shop collection <ArrowUpRight size={14} /></span></div>
-                    </Link>
-                  </Reveal>
-                ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <NewsletterSection
+        subscribe={data?.subscribe}
+        notify={data?.notify}
+      />
 
-      {/* SIGNATURE EDIT */}
-      {(loading || featured.length > 0) && (
-        <section className="hm-sec hm-sec--ivory">
-          <div className="hm-wrap">
-            <Head label="Featured" title="The signature edit" sub="A considered collection of modern essentials." to="/shop" cta="Shop all" />
-            <Products items={featured} loading={loading} tag="Featured" data={data} />
-          </div>
-        </section>
-      )}
-
-      {/* BLACK GOLD CAMPAIGN */}
-      <section className="hm-campaign">
-        <div className="hm-campaign__media"><Img src={IMG.campaign} alt="Model wearing a refined white shirt" /></div>
-        <div className="hm-campaign__shade" />
-        <Reveal className="hm-wrap hm-campaign__copy">
-          <h2>The details<br />make the difference.</h2>
-          <p>Exceptional style begins with the pieces you choose.</p>
-          <Link to="/shop" className="hm-btn hm-btn--gold">Discover the collection</Link>
-        </Reveal>
-      </section>
-
-      {/* NEW ARRIVALS */}
-      {(loading || newArrivals.length > 0) && (
-        <section className="hm-sec" id="new-arrivals">
-          <div className="hm-wrap">
-            <Head label="Just in" title="New season. New perspective." to="/shop" cta="View all" />
-            <Products items={newArrivals} loading={loading} tag="New" data={data} />
-          </div>
-        </section>
-      )}
-
-      {/* OCCASIONS */}
-      <section className="hm-sec hm-sec--ivory">
-        <div className="hm-wrap">
-          <Head label="Occasions" title="Style for every occasion" />
-          <div className="hm-occ">
-            {occasions.map((o, i) => (
-              <Reveal key={o.name} delay={i * 110}>
-                <Link to={o.link} className="hm-occ__item">
-                  <div className="hm-occ__img"><Img src={o.image} alt={o.name} /></div>
-                  <span className="hm-occ__no">0{i + 1} —</span>
-                  <h3>{o.name}</h3>
-                  <p>{o.text}</p>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+      {loading && (
+        <div className="elan-loading-indicator" aria-live="polite">
+          Loading ÉLAN collections...
         </div>
-      </section>
-
-      {/* BENEFITS */}
-      <section className="hm-benefits">
-        <div className="hm-wrap hm-benefits__row">
-          {benefits.map(({ Icon, title }) => (
-            <div className="hm-benefit" key={title}>
-              <Icon size={24} strokeWidth={1.2} /><h3>{title}</h3>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* REVIEWS (real data only) */}
-      {reviews.length > 0 && (
-        <section className="hm-sec hm-sec--ivory">
-          <div className="hm-wrap">
-            <Head label="Reviews" title="The words that matter." />
-            <div className="hm-reviews">
-              {reviews.slice(0, 3).map((r, i) => (
-                <Reveal key={r.id} delay={i * 100} className="hm-review">
-                  <div className="hm-stars" aria-label={`${r.rating} out of 5`}>
-                    {Array.from({ length: 5 }, (_, k) => <Star key={k} size={14} fill={k < r.rating ? "currentColor" : "none"} />)}
-                  </div>
-                  <p>{r.text}</p><strong>{r.name}</strong>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
       )}
-
-      <Newsletter subscribe={data.subscribe} notify={data.notify} />
     </main>
   );
 }

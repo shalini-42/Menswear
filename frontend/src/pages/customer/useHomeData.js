@@ -1,68 +1,505 @@
-import { useEffect, useState } from "react";
 
-/* ==========================================================================
-   WIRE-UP FILE — the only place you connect Home to your existing project.
-   Replace each loader with your real API service / hook. Nothing here talks
-   to the backend until you do, and Home never shows dummy data.
-   ========================================================================== */
+import { useCallback, useEffect, useState } from "react";
+import api from "../../services/api";
 
-// import { getCategories, getFeaturedProducts, getNewArrivals, getReviews } from "../services/api";
-// import { useCart } from "../context/CartContext";
-// import { useWishlist } from "../context/WishlistContext";
-// import { useNotify } from "../components/Notification";
+/* --------------------------------------------------
+   RESPONSE HELPERS
+-------------------------------------------------- */
 
-const loaders = {
-  categories: null,   // e.g. () => getCategories()
-  featured: null,     // e.g. () => getFeaturedProducts()
-  newArrivals: null,  // e.g. () => getNewArrivals()
-  reviews: null,      // e.g. () => getReviews()   (leave null if you have none)
+const extractResults = (response) => {
+  let data = response?.data ?? response;
+
+  if (data?.data !== undefined) {
+    data = data.data;
+  }
+
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.results)) return data.results;
+  if (Array.isArray(data?.items)) return data.items;
+
+  return [];
 };
 
-// Maps your API fields -> what Home expects. Adjust field names to match your serializers.
-const list = (res) => res?.data?.results ?? res?.data ?? res?.results ?? res ?? [];
-const img = (o) => o.image || o.image_url || o.thumbnail || o.images?.[0]?.image || o.images?.[0] || "";
+const getImageUrl = (value) => {
+  if (!value) return "";
 
-const toCategory = (c) => ({
-  id: c.id, name: c.name, image: img(c),
-  link: c.link || "/shop", // e.g. `/shop?category=${c.slug}` — use your existing shop filter
-});
-const toProduct = (p) => ({
-  id: p.id, name: p.name || p.title, image: img(p),
-  price: Number(p.original_price ?? p.price ?? 0),
-  salePrice: p.discount_price ?? p.sale_price ?? null,
-  sizes: p.sizes?.map?.((s) => s.name || s.size || s) ?? [],
-  link: p.link || `/product/${p.id}`, // use your existing product route
-});
-const toReview = (r) => ({
-  id: r.id, name: r.user_name || r.user?.first_name || r.name || "Customer",
-  rating: Number(r.rating || 0), text: r.comment || r.text || r.review || "",
-});
+  if (typeof value === "string") return value;
+
+  if (typeof value === "object") {
+    return (
+      value.image ||
+      value.url ||
+      value.secure_url ||
+      value.image_url ||
+      ""
+    );
+  }
+
+  return "";
+};
+
+/* --------------------------------------------------
+   PRODUCT IMAGE EXTRACTION
+-------------------------------------------------- */
+
+const extractProductImage = (product) => {
+  if (!product) return "";
+
+  const images = Array.isArray(product.images)
+    ? product.images
+    : [];
+
+  const primaryImage = images.find(
+    (item) => item?.is_primary === true
+  );
+
+  return (
+    getImageUrl(primaryImage) ||
+    getImageUrl(images[0]) ||
+    getImageUrl(product.image) ||
+    getImageUrl(product.image_url) ||
+    getImageUrl(product.thumbnail) ||
+    ""
+  );
+};
+
+/* --------------------------------------------------
+   PRODUCT NORMALIZATION
+-------------------------------------------------- */
+
+const normalizeProduct = (product) => {
+  const category =
+    typeof product.category === "object"
+      ? product.category?.name || ""
+      : product.category || product.category_name || "";
+
+  const subcategory =
+    typeof product.subcategory === "object"
+      ? product.subcategory?.name || ""
+      : product.subcategory || product.subcategory_name || "";
+
+  const image = extractProductImage(product);
+
+  return {
+    ...product,
+
+    id: product.id,
+    name: product.name || "",
+    slug: product.slug || "",
+    sku: product.sku || "",
+
+    image,
+    images: Array.isArray(product.images)
+      ? product.images
+      : [],
+
+    category,
+    subcategory,
+
+    description: product.description || "",
+    fabric: product.fabric || "",
+    color: product.color || "",
+    occasion: product.occasion || "",
+
+    price:
+      product.price !== null && product.price !== undefined
+        ? Number(product.price)
+        : null,
+
+    salePrice:
+      product.discount_price !== null &&
+      product.discount_price !== undefined &&
+      product.discount_price !== ""
+        ? Number(product.discount_price)
+        : null,
+
+    stock: Number(product.stock || 0),
+
+    sizes: Array.isArray(product.sizes)
+      ? product.sizes
+      : [],
+
+    isFeatured: Boolean(product.is_featured),
+    isNewArrival: Boolean(product.is_new_arrival),
+    isActive: product.is_active !== false,
+
+    link: `/product/${product.slug || product.id}`,
+  };
+};
+
+/* --------------------------------------------------
+   CATEGORY NORMALIZATION
+-------------------------------------------------- */
+
+const normalizeCategory = (category) => {
+  return {
+    ...category,
+
+    id: category.id,
+    name: category.name || "",
+    slug: category.slug || "",
+
+    description: category.description || "",
+    image: getImageUrl(
+      category.image ||
+      category.image_url ||
+      category.images?.[0]
+    ),
+
+    link: `/shop?category=${encodeURIComponent(
+      category.slug || category.id
+    )}`,
+  };
+};
+
+/* --------------------------------------------------
+   REVIEW NORMALIZATION
+-------------------------------------------------- */
+
+const normalizeReview = (review) => {
+  const customer =
+    typeof review.user === "object"
+      ? review.user
+      : typeof review.customer === "object"
+      ? review.customer
+      : null;
+
+  return {
+    ...review,
+
+    id: review.id,
+
+    name:
+      review.customer_name ||
+      review.user_name ||
+      customer?.name ||
+      customer?.username ||
+      "Customer",
+
+    rating: Number(review.rating || 0),
+
+    title: review.title || "",
+
+    text:
+      review.comment ||
+      review.review ||
+      review.text ||
+      "",
+
+    isVerified: Boolean(
+      review.is_verified ||
+      review.verified_purchase
+    ),
+  };
+};
+
+/* --------------------------------------------------
+   NOTIFICATIONS
+-------------------------------------------------- */
+
+const dispatchNotification = (type, message) => {
+  if (typeof window === "undefined") return;
+
+  window.dispatchEvent(
+    new CustomEvent("app-notification", {
+      detail: {
+        type,
+        message,
+      },
+    })
+  );
+};
+
+/* --------------------------------------------------
+   MAIN HOME DATA HOOK
+-------------------------------------------------- */
 
 export default function useHomeData() {
-  const [state, setState] = useState({ categories: [], featured: [], newArrivals: [], reviews: [], loading: true });
+  const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [featured, setFeatured] = useState([]);
+  const [newArrivals, setNewArrivals] = useState([]);
+  const [reviews, setReviews] = useState([]);
 
-  useEffect(() => {
-    let alive = true;
-    const run = async (key, map) => {
-      if (!loaders[key]) return [];
-      try { return list(await loaders[key]()).map(map); } catch { return []; }
-    };
-    Promise.all([
-      run("categories", toCategory), run("featured", toProduct),
-      run("newArrivals", toProduct), run("reviews", toReview),
-    ]).then(([categories, featured, newArrivals, reviews]) => {
-      if (alive) setState({ categories, featured, newArrivals, reviews, loading: false });
-    });
-    return () => { alive = false; };
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  /* --------------------------------------------------
+     FETCH REAL DATABASE DATA
+  -------------------------------------------------- */
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const responses = await Promise.allSettled([
+        api.get("categories/"),
+        api.get("products/"),
+        api.get("reviews/?is_approved=true"),
+      ]);
+
+      /* Categories */
+
+      if (responses[0].status === "fulfilled") {
+        const categoryData = extractResults(
+          responses[0].value
+        );
+
+        setCategories(
+          categoryData
+            .filter((category) => category.is_active !== false)
+            .map(normalizeCategory)
+        );
+      } else {
+        setCategories([]);
+        console.error(
+          "Category loading failed:",
+          responses[0].reason
+        );
+      }
+
+      /* Products */
+
+      if (responses[1].status === "fulfilled") {
+        const productData = extractResults(
+          responses[1].value
+        );
+
+        const normalizedProducts = productData
+          .map(normalizeProduct)
+          .filter(
+            (product) =>
+              product.id &&
+              product.name &&
+              product.isActive
+          );
+
+        setProducts(normalizedProducts);
+
+        setFeatured(
+          normalizedProducts.filter(
+            (product) => product.isFeatured
+          )
+        );
+
+        setNewArrivals(
+          normalizedProducts.filter(
+            (product) => product.isNewArrival
+          )
+        );
+      } else {
+        setProducts([]);
+        setFeatured([]);
+        setNewArrivals([]);
+
+        console.error(
+          "Product loading failed:",
+          responses[1].reason
+        );
+
+        setError("Unable to load products. Please try again.");
+      }
+
+      /* Approved Reviews */
+
+      if (responses[2].status === "fulfilled") {
+        const reviewData = extractResults(
+          responses[2].value
+        );
+
+        setReviews(
+          reviewData
+            .filter(
+              (review) =>
+                review.is_approved !== false &&
+                review.is_approved !== 0
+            )
+            .map(normalizeReview)
+        );
+      } else {
+        setReviews([]);
+
+        console.error(
+          "Review loading failed:",
+          responses[2].reason
+        );
+      }
+    } catch (err) {
+      console.error("Homepage loading error:", err);
+      setError("Unable to load homepage data.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  // Connect your existing cart / wishlist / notification / newsletter here.
-  const actions = {
-    addToCart: (product) => {},        // e.g. cart.addToCart(product.id, 1)
-    toggleWishlist: (product) => {},   // e.g. wishlist.toggle(product.id)
-    notify: (type, message) => {},     // e.g. toast[type](message) — your custom toast, not alert()
-    subscribe: null,                   // e.g. (email) => api.post("/newsletter/", { email }); keep null if no API exists
-  };
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
-  return { ...state, ...actions };
+  /* --------------------------------------------------
+     ADD TO CART
+  -------------------------------------------------- */
+
+  const addToCart = useCallback(async (product) => {
+    if (!product?.id) {
+      throw new Error("Invalid product.");
+    }
+
+    const payload = {
+      product: product.id,
+      quantity: 1,
+    };
+
+    try {
+      await api.post("cart/", payload);
+    } catch (err) {
+      if (err.response?.status !== 404) {
+        dispatchNotification(
+          "error",
+          err.response?.data?.detail ||
+            "Unable to add this product to your bag."
+        );
+
+        throw err;
+      }
+
+      try {
+        await api.post("cart/add/", payload);
+      } catch (fallbackError) {
+        dispatchNotification(
+          "error",
+          "Unable to add this product to your bag."
+        );
+
+        throw fallbackError;
+      }
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("cart-updated")
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("customerCartChanged")
+    );
+
+    dispatchNotification(
+      "success",
+      "Product added to your bag."
+    );
+
+    return true;
+  }, []);
+
+  /* --------------------------------------------------
+     WISHLIST
+  -------------------------------------------------- */
+
+  const toggleWishlist = useCallback(async (product) => {
+    if (!product?.id) {
+      throw new Error("Invalid product.");
+    }
+
+    const payload = {
+      product: product.id,
+    };
+
+    try {
+      await api.post("wishlist/", payload);
+    } catch (err) {
+      if (err.response?.status !== 404) {
+        dispatchNotification(
+          "error",
+          err.response?.data?.detail ||
+            "Unable to update your wishlist."
+        );
+
+        throw err;
+      }
+
+      try {
+        await api.post("customer/wishlist/", payload);
+      } catch (fallbackError) {
+        dispatchNotification(
+          "error",
+          "Unable to update your wishlist."
+        );
+
+        throw fallbackError;
+      }
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("wishlist-updated")
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("customerWishlistChanged")
+    );
+
+    dispatchNotification(
+      "success",
+      "Wishlist updated successfully."
+    );
+
+    return true;
+  }, []);
+
+  /* --------------------------------------------------
+     NEWSLETTER SUBSCRIPTION
+  -------------------------------------------------- */
+
+  const subscribe = useCallback(async (email) => {
+    if (!email) {
+      throw new Error("Email address is required.");
+    }
+
+    try {
+      const response = await api.post(
+        "newsletter/subscribe/",
+        { email }
+      );
+
+      return response.data;
+    } catch (err) {
+      dispatchNotification(
+        "error",
+        err.response?.data?.detail ||
+          "Newsletter subscription failed."
+      );
+
+      throw err;
+    }
+  }, []);
+
+  /* --------------------------------------------------
+     PUBLIC NOTIFICATION FUNCTION
+  -------------------------------------------------- */
+
+  const notify = useCallback((type, message) => {
+    dispatchNotification(type, message);
+  }, []);
+
+  /* --------------------------------------------------
+     RETURN HOMEPAGE DATA AND ACTIONS
+  -------------------------------------------------- */
+
+  return {
+    categories,
+    products,
+    featured,
+    newArrivals,
+    reviews,
+
+    loading,
+    error,
+
+    refresh,
+
+    addToCart,
+    toggleWishlist,
+    subscribe,
+    notify,
+  };
 }

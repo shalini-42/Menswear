@@ -19,11 +19,10 @@ import {
   RefreshCw,
   LayoutGrid,
   Table as TableIcon,
-  ShieldAlert,
-  SlidersHorizontal,
 } from "lucide-react";
 
 import api from "../../services/api";
+import "./AdminSubCategories.css";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -34,96 +33,6 @@ const emptyForm = {
   image: null,
   is_active: true,
 };
-
-// Luxury Haute Couture Theme Tokens, Typography & Animations
-const themeCss = `
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600;700&display=swap');
-
-.elan-page {
-  font-family: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.elan-display {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-/* Luxury Gold & Line Accents */
-.elan-gold-gradient {
-  background: linear-gradient(135deg, #f7e7be 0%, #d4af37 50%, #aa8222 100%);
-}
-
-.elan-gold-rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.2) 15%, #d4af37 50%, rgba(212, 175, 55, 0.2) 85%, transparent 100%);
-}
-
-.elan-gold-glow {
-  box-shadow: 0 0 35px -5px rgba(212, 175, 55, 0.3);
-}
-
-.elan-dialog-shadow {
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 40px rgba(212, 175, 55, 0.2);
-}
-
-/* Back Link Button */
-.ar-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #d4af37;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  background: rgba(212, 175, 55, 0.08);
-  backdrop-filter: blur(10px);
-  text-decoration: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.ar-back:hover {
-  background: #d4af37;
-  color: #000000;
-  border-color: #d4af37;
-  transform: translateX(-3px);
-  box-shadow: 0 4px 18px rgba(212, 175, 55, 0.3);
-}
-
-/* Focus Rings */
-.ar-back:focus-visible,
-.elan-page button:focus-visible,
-.elan-page select:focus-visible,
-.elan-page input:focus-visible,
-.elan-page textarea:focus-visible {
-  outline: 2px solid #d4af37;
-  outline-offset: 2px;
-}
-
-/* Modal Animations */
-@keyframes elan-pop {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.elan-pop {
-  animation: elan-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .elan-pop {
-    animation: none;
-  }
-}
-`;
 
 export default function AdminSubCategories() {
   const [subcategories, setSubcategories] = useState([]);
@@ -150,7 +59,6 @@ export default function AdminSubCategories() {
   // ==================================
   // FETCH DATA
   // ==================================
-
   const fetchData = async () => {
     setLoading(true);
     setError("");
@@ -163,7 +71,6 @@ export default function AdminSubCategories() {
 
       const categoryData =
         categoryResponse.data.results || categoryResponse.data;
-
       const subcategoryData =
         subcategoryResponse.data.results || subcategoryResponse.data;
 
@@ -171,7 +78,6 @@ export default function AdminSubCategories() {
       setSubcategories(Array.isArray(subcategoryData) ? subcategoryData : []);
     } catch (err) {
       console.error("Subcategory fetch error:", err);
-
       setError(
         err.response?.data?.detail ||
           "Unable to load categories and subcategories from server."
@@ -185,7 +91,7 @@ export default function AdminSubCategories() {
     fetchData();
   }, []);
 
-  // Close dialogs with Escape key
+  // Keyboard accessibility: Escape to close modals
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== "Escape") return;
@@ -197,13 +103,24 @@ export default function AdminSubCategories() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deleteId, success, error, showForm]);
+
+  // Lock body scroll when any modal is open
+  useEffect(() => {
+    const anyModalOpen =
+      showForm ||
+      Boolean(deleteId) ||
+      Boolean(success) ||
+      (Boolean(error) && !showForm);
+    document.body.style.overflow = anyModalOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showForm, deleteId, success, error]);
 
   // ==================================
   // FILTER DATA
   // ==================================
-
   const filteredSubcategories = useMemo(() => {
     return subcategories.filter((item) => {
       const query = search.trim().toLowerCase();
@@ -229,7 +146,6 @@ export default function AdminSubCategories() {
   // ==================================
   // FORM HANDLERS
   // ==================================
-
   const openCreateForm = () => {
     setEditingId(null);
     setForm(emptyForm);
@@ -241,7 +157,6 @@ export default function AdminSubCategories() {
 
   const openEditForm = (item) => {
     setEditingId(item.id);
-
     setForm({
       category: String(item.category),
       name: item.name,
@@ -249,7 +164,6 @@ export default function AdminSubCategories() {
       image: null,
       is_active: item.is_active,
     });
-
     setImagePreview(item.image || "");
     setError("");
     setSuccess("");
@@ -266,7 +180,6 @@ export default function AdminSubCategories() {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-
     setForm((previous) => ({
       ...previous,
       [name]: type === "checkbox" ? checked : value,
@@ -275,15 +188,9 @@ export default function AdminSubCategories() {
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
-
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     if (!allowedTypes.includes(file.type)) {
       setError("Only JPG, PNG and WEBP high-resolution images are allowed.");
       e.target.value = "";
@@ -297,12 +204,10 @@ export default function AdminSubCategories() {
     }
 
     setError("");
-
     setForm((previous) => ({
       ...previous,
       image: file,
     }));
-
     setImagePreview(URL.createObjectURL(file));
   };
 
@@ -316,10 +221,8 @@ export default function AdminSubCategories() {
   // ==================================
   // CREATE / UPDATE
   // ==================================
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -334,7 +237,6 @@ export default function AdminSubCategories() {
     }
 
     const formData = new FormData();
-
     formData.append("category", form.category);
     formData.append("name", form.name.trim());
     formData.append("description", form.description);
@@ -348,10 +250,7 @@ export default function AdminSubCategories() {
 
     try {
       if (editingId) {
-        await api.patch(
-          `subcategories/${editingId}/`,
-          formData
-        );
+        await api.patch(`subcategories/${editingId}/`, formData);
         setSuccess("Subcategory updated successfully.");
       } else {
         await api.post("subcategories/", formData);
@@ -368,9 +267,7 @@ export default function AdminSubCategories() {
       );
     } catch (err) {
       console.error("Subcategory save error:", err);
-
       const data = err.response?.data;
-
       if (data && typeof data === "object") {
         const firstError = Object.values(data).flat()[0];
         setError(
@@ -389,22 +286,17 @@ export default function AdminSubCategories() {
   // ==================================
   // DELETE
   // ==================================
-
   const handleDelete = async () => {
     if (!deleteId) return;
-
     setError("");
 
     try {
       await api.delete(`subcategories/${deleteId}/`);
-
       setDeleteId(null);
       setSuccess("Subcategory deleted successfully from catalog.");
-
       await fetchData();
     } catch (err) {
       console.error("Delete error:", err);
-
       setDeleteId(null);
       setError(
         err.response?.data?.detail ||
@@ -416,17 +308,13 @@ export default function AdminSubCategories() {
   // ==================================
   // ACTIVATE / DEACTIVATE
   // ==================================
-
   const toggleStatus = async (item) => {
     setError("");
 
     try {
-      await api.patch(
-        `subcategories/${item.id}/`,
-        {
-          is_active: !item.is_active,
-        }
-      );
+      await api.patch(`subcategories/${item.id}/`, {
+        is_active: !item.is_active,
+      });
 
       setSuccess(
         item.is_active
@@ -437,10 +325,8 @@ export default function AdminSubCategories() {
       await fetchData();
     } catch (err) {
       console.error("Status update error:", err);
-
       setError(
-        err.response?.data?.detail ||
-          "Unable to update subcategory status."
+        err.response?.data?.detail || "Unable to update subcategory status."
       );
     }
   };
@@ -448,7 +334,6 @@ export default function AdminSubCategories() {
   // ==================================
   // STATISTICS & HELPERS
   // ==================================
-
   const activeCount = useMemo(
     () => subcategories.filter((item) => item.is_active).length,
     [subcategories]
@@ -471,226 +356,207 @@ export default function AdminSubCategories() {
 
   const showNotice = Boolean(success) || (Boolean(error) && !showForm);
 
-  const fieldClass =
-    "w-full border border-neutral-300 bg-white px-4 py-3.5 text-base sm:text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-[#d4af37] focus:ring-1 focus:ring-[#d4af37]/40";
+  const hasCreatedDate = useMemo(
+    () => subcategories.some((item) => item.created_at || item.created_date),
+    [subcategories]
+  );
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "—";
+    try {
+      return new Date(dateStr).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    } catch {
+      return dateStr;
+    }
+  };
 
   return (
-    <div className="elan-page min-h-screen bg-[#f7f6f2] text-neutral-900 selection:bg-[#d4af37]/30 selection:text-black">
-      <style>{themeCss}</style>
-
+    <div className="elan-subcategory-page">
       {/* ========================================= */}
-      {/* LUXURY ATELIER HEADER                     */}
+      {/* 2. SUBCATEGORY PAGE HEADER                */}
       {/* ========================================= */}
-      <header className="relative overflow-hidden bg-[#070707] text-white">
-        {/* Ambient Gold Radial Accents */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            background:
-              "radial-gradient(ellipse at 15% 10%, rgba(212, 175, 55, 0.28), transparent 55%), radial-gradient(ellipse at 85% 90%, rgba(212, 175, 55, 0.16), transparent 50%)",
-          }}
-          aria-hidden="true"
-        />
-
-        {/* Subtle Watermark Monogram */}
-        <span
-          className="elan-display pointer-events-none absolute -right-6 -top-12 select-none text-[12rem] font-bold leading-none text-white/[0.03] md:text-[18rem]"
-          aria-hidden="true"
-        >
+      <header className="elan-subcategory-header">
+        <div className="elan-subcategory-header-glow" aria-hidden="true" />
+        <span className="elan-subcategory-watermark" aria-hidden="true">
           É
         </span>
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 md:px-8 md:pb-16 md:pt-10">
-          {/* Top Bar with Breadcrumbs & Live Counter */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <Link to="/admin/dashboard" className="ar-back">
+        <div className="elan-subcategory-header-content">
+          {/* Top navigation row */}
+          <div className="elan-subcategory-header-topbar">
+            <Link to="/admin/dashboard" className="elan-subcategory-back-btn">
               <ArrowLeft size={14} />
               <span>Back to Dashboard</span>
             </Link>
 
-            <div className="hidden items-center gap-3 text-xs tracking-[0.2em] text-[#d4af37] sm:flex">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#d4af37] shadow-[0_0_8px_#d4af37]" />
-              <span>ÉLAN BOYS' SHIRT ATELIER</span>
+            <div className="elan-subcategory-brand-badge">
+              <span className="elan-subcategory-live-dot" />
+              <span>ÉLAN Collection Architecture</span>
             </div>
           </div>
 
-          {/* Hero Branding & Primary Actions */}
-          <div className="mt-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 py-1 text-[11px] font-semibold tracking-[0.24em] text-[#f2db9b] backdrop-blur-sm">
-                <Sparkles size={12} className="text-[#d4af37]" />
-                COLLECTION ARCHITECTURE
+          {/* Hero title & actions */}
+          <div className="elan-subcategory-header-hero">
+            <div className="elan-subcategory-hero-copy">
+              <div className="elan-subcategory-eyebrow">
+                <Sparkles size={11} />
+                <span>Collection Management</span>
               </div>
-
-              <h1 className="elan-display mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">
-                Boys' Shirt Subcategories
-              </h1>
-
-              <p className="mt-3 text-sm leading-relaxed text-neutral-300 sm:text-base">
-                Curate specialized boys' shirt lines—from crisp linen formals to casual
-                resort button-downs—giving discerning shoppers effortless discovery.
+              <h1 className="elan-subcategory-title">Subcategory Management</h1>
+              <p className="elan-subcategory-subtitle">
+                Curate and organize your luxury collections.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="elan-subcategory-header-actions">
               <button
                 type="button"
                 onClick={fetchData}
                 disabled={loading}
                 title="Refresh catalog list"
                 aria-label="Refresh catalog list"
-                className="inline-flex h-[48px] w-[48px] items-center justify-center border border-white/20 bg-white/5 text-neutral-300 transition hover:border-[#d4af37] hover:bg-[#d4af37]/10 hover:text-[#d4af37] active:scale-95 disabled:opacity-50"
+                className="elan-subcategory-refresh-btn"
               >
-                <RefreshCw size={17} className={loading ? "animate-spin text-[#d4af37]" : ""} />
+                <RefreshCw
+                  size={17}
+                  className={loading ? "elan-subcategory-spin text-[#D4AF37]" : ""}
+                />
               </button>
 
-              {/* ADD SUBCATEGORY PRIMARY BUTTON (GOLD BG, BLACK TEXT) */}
               <button
-  onClick={openCreateForm}
-  style={{
-    backgroundColor: "#d4af37",
-    color: "#000000",
-  }}
-  className="group relative inline-flex h-[48px] items-center justify-center gap-2.5 px-6 text-xs font-bold tracking-[0.16em] transition-all duration-200 hover:shadow-[0_4px_22px_rgba(212,175,55,0.45)] active:scale-[0.98]"
->
-  <Plus size={18} className="text-black group-hover:rotate-90 transition-transform duration-200" />
-  <span style={{ color: "#000000" }}>ADD SUBCATEGORY</span>
-</button>
+                type="button"
+                onClick={openCreateForm}
+                className="elan-subcategory-primary-btn"
+              >
+                <Plus size={18} />
+                <span>Add Subcategory</span>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Radiant Gold Rule Accent */}
-        <div className="elan-gold-rule" />
+        <div className="elan-subcategory-gold-rule" />
       </header>
 
       {/* ========================================= */}
-      {/* MAIN CONTENT AREA                         */}
+      {/* 3. STATISTICS SECTION (3 COMPACT CARDS)   */}
       {/* ========================================= */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-8">
-        {/* EXECUTIVE KPI STATS STRIP */}
-        <div className="-mt-12 mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <main className="elan-subcategory-main">
+        <div className="elan-subcategory-stats-grid">
           {/* Total Subcategories */}
-          <div className="relative overflow-hidden border border-neutral-200/80 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition hover:border-[#d4af37]/60">
-            <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-[#d4af37] via-[#f3dfa7] to-[#d4af37]" />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-semibold tracking-[0.18em] text-neutral-500 uppercase">
-                  Total Subcategories
-                </p>
-                <p className="elan-display mt-2 text-4xl font-semibold text-black sm:text-5xl">
-                  {subcategories.length}
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center border border-[#d4af37]/40 bg-[#faf7f0] text-[#b8922a]">
-                <Layers size={22} />
+          <div className="elan-subcategory-stat-card elan-subcategory-stat-card-gold">
+            <div className="elan-subcategory-stat-top">
+              <span className="elan-subcategory-stat-label">
+                Total Subcategories
+              </span>
+              <div className="elan-subcategory-stat-icon">
+                <Layers size={18} />
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-              <FolderTree size={13} className="text-[#b8922a]" />
-              <span>Catalog structure records</span>
+            <div className="elan-subcategory-stat-number">
+              {subcategories.length}
+            </div>
+            <div className="elan-subcategory-stat-desc">
+              <FolderTree size={12} className="text-[#AA8222]" />
+              <span>All catalog collection categories</span>
             </div>
           </div>
 
-          {/* Active in Boutique */}
-          <div className="relative overflow-hidden border border-neutral-200/80 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition hover:border-black">
-            <div className="absolute left-0 top-0 h-1 w-full bg-black" />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-semibold tracking-[0.18em] text-neutral-500 uppercase">
-                  Active in Boutique
-                </p>
-                <p className="elan-display mt-2 text-4xl font-semibold text-black sm:text-5xl">
-                  {activeCount}
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center border border-black/20 bg-neutral-900 text-[#d4af37]">
-                <CheckCircle2 size={22} />
+          {/* Active Subcategories */}
+          <div className="elan-subcategory-stat-card elan-subcategory-stat-card-black">
+            <div className="elan-subcategory-stat-top">
+              <span className="elan-subcategory-stat-label">
+                Active Subcategories
+              </span>
+              <div
+                className="elan-subcategory-stat-icon"
+                style={{ backgroundColor: "#111111", color: "#D4AF37" }}
+              >
+                <CheckCircle2 size={18} />
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-2 text-xs text-emerald-700">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              <span>Visible to online shoppers</span>
+            <div className="elan-subcategory-stat-number">{activeCount}</div>
+            <div className="elan-subcategory-stat-desc">
+              <span className="elan-subcategory-dot-active" />
+              <span>Published & visible to clients</span>
             </div>
           </div>
 
-          {/* Inactive / Staged */}
-          <div className="relative overflow-hidden border border-neutral-200/80 bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition hover:border-neutral-400">
-            <div className="absolute left-0 top-0 h-1 w-full bg-neutral-300" />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-semibold tracking-[0.18em] text-neutral-500 uppercase">
-                  Inactive / Drafts
-                </p>
-                <p className="elan-display mt-2 text-4xl font-semibold text-neutral-400 sm:text-5xl">
-                  {inactiveCount}
-                </p>
-              </div>
-              <div className="flex h-12 w-12 items-center justify-center border border-neutral-200 bg-neutral-100 text-neutral-400">
-                <XCircle size={22} />
+          {/* Inactive Subcategories */}
+          <div className="elan-subcategory-stat-card elan-subcategory-stat-card-muted">
+            <div className="elan-subcategory-stat-top">
+              <span className="elan-subcategory-stat-label">
+                Inactive Subcategories
+              </span>
+              <div
+                className="elan-subcategory-stat-icon"
+                style={{ backgroundColor: "#F0ECE1", color: "#77736B" }}
+              >
+                <XCircle size={18} />
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-neutral-400" />
-              <span>Hidden from public storefront</span>
+            <div className="elan-subcategory-stat-number">{inactiveCount}</div>
+            <div className="elan-subcategory-stat-desc">
+              <span className="elan-subcategory-dot-inactive" />
+              <span>Archived or in draft staging</span>
             </div>
           </div>
         </div>
 
-        {/* SEARCH, FILTER & VIEW CONTROLS */}
-        <section className="mb-6 border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        {/* ========================================= */}
+        {/* 4. CONTROLS: SEARCH, FILTER & VIEW TOGGLE */}
+        {/* ========================================= */}
+        <section className="elan-subcategory-controls-panel">
+          <div className="elan-subcategory-controls-row">
             {/* Search Input */}
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"
-                size={18}
-              />
+            <div className="elan-subcategory-search-box">
+              <Search size={16} className="elan-subcategory-search-icon" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by subcategory, parent collection, or keyword..."
-                className={`${fieldClass} pl-11 pr-10`}
+                placeholder="Search subcategory, parent collection, or keyword..."
+                className="elan-subcategory-search-input"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-black"
+                  className="elan-subcategory-search-clear"
                   aria-label="Clear search"
                 >
-                  <X size={15} />
+                  <X size={14} />
                 </button>
               )}
             </div>
 
-            {/* Parent Category Filter Dropdown */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="w-full sm:w-auto">
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  className={`${fieldClass} min-w-[200px] cursor-pointer`}
-                >
-                  <option value="all">All Parent Categories</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={String(category.id)}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Filter Group */}
+            <div className="elan-subcategory-filter-group">
+              {/* Parent Category Filter Dropdown */}
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="elan-subcategory-select"
+              >
+                <option value="all">All Parent Categories</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={String(category.id)}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
 
               {/* Status Segment Filter */}
-              <div className="flex w-full items-center border border-neutral-300 bg-neutral-100 p-1 sm:w-auto">
+              <div className="elan-subcategory-segmented-control">
                 <button
                   type="button"
                   onClick={() => setStatusFilter("all")}
-                  className={`px-3.5 py-1.5 text-xs font-semibold tracking-wider transition ${
-                    statusFilter === "all"
-                      ? "bg-black text-[#d4af37] shadow-sm"
-                      : "text-neutral-600 hover:text-black"
+                  className={`elan-subcategory-segment-btn ${
+                    statusFilter === "all" ? "is-active" : ""
                   }`}
                 >
                   ALL ({subcategories.length})
@@ -698,10 +564,8 @@ export default function AdminSubCategories() {
                 <button
                   type="button"
                   onClick={() => setStatusFilter("active")}
-                  className={`px-3.5 py-1.5 text-xs font-semibold tracking-wider transition ${
-                    statusFilter === "active"
-                      ? "bg-black text-[#d4af37] shadow-sm"
-                      : "text-neutral-600 hover:text-black"
+                  className={`elan-subcategory-segment-btn ${
+                    statusFilter === "active" ? "is-active" : ""
                   }`}
                 >
                   ACTIVE ({activeCount})
@@ -709,73 +573,70 @@ export default function AdminSubCategories() {
                 <button
                   type="button"
                   onClick={() => setStatusFilter("inactive")}
-                  className={`px-3.5 py-1.5 text-xs font-semibold tracking-wider transition ${
-                    statusFilter === "inactive"
-                      ? "bg-black text-[#d4af37] shadow-sm"
-                      : "text-neutral-600 hover:text-black"
+                  className={`elan-subcategory-segment-btn ${
+                    statusFilter === "inactive" ? "is-active" : ""
                   }`}
                 >
                   INACTIVE ({inactiveCount})
                 </button>
               </div>
 
-              {/* View Switcher (Desktop & Tablet) */}
-              <div className="hidden items-center border border-neutral-300 bg-neutral-100 p-1 sm:flex">
+              {/* View Switcher (Table / Grid) */}
+              <div className="elan-subcategory-view-toggle">
                 <button
                   type="button"
                   onClick={() => setViewMode("table")}
-                  title="Table dossier view"
+                  title="Table list view"
                   aria-label="Table view"
-                  className={`p-1.5 transition ${
-                    viewMode === "table"
-                      ? "bg-black text-[#d4af37]"
-                      : "text-neutral-500 hover:text-black"
+                  className={`elan-subcategory-view-btn ${
+                    viewMode === "table" ? "is-active" : ""
                   }`}
                 >
-                  <TableIcon size={17} />
+                  <TableIcon size={16} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
                   title="Grid cards view"
                   aria-label="Grid view"
-                  className={`p-1.5 transition ${
-                    viewMode === "grid"
-                      ? "bg-black text-[#d4af37]"
-                      : "text-neutral-500 hover:text-black"
+                  className={`elan-subcategory-view-btn ${
+                    viewMode === "grid" ? "is-active" : ""
                   }`}
                 >
-                  <LayoutGrid size={17} />
+                  <LayoutGrid size={16} />
                 </button>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SUBCATEGORIES CATALOG LIST */}
-        <section className="overflow-hidden border border-neutral-200/90 bg-white shadow-sm">
-          {/* Section Sub-Bar */}
-          <div className="flex flex-wrap items-center justify-between border-b border-neutral-200 bg-[#faf9f5] px-5 py-4 sm:px-6">
-            <div className="flex items-center gap-3">
-              <span className="flex h-2.5 w-2.5 items-center justify-center rounded-full bg-[#d4af37]" />
-              <h2 className="elan-display text-2xl font-semibold tracking-tight text-black">
-                Catalog Subcategories
-              </h2>
+        {/* ========================================= */}
+        {/* SUBCATEGORY MANAGEMENT LIST / GRID        */}
+        {/* ========================================= */}
+        <section className="elan-subcategory-catalog-card">
+          {/* Subcategory Listing Header Bar */}
+          <div className="elan-subcategory-listing-bar">
+            <div className="elan-subcategory-listing-bar-title">
+              <span className="elan-subcategory-live-dot" />
+              <h2>Curated Collections</h2>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-neutral-500">
+            <div className="elan-subcategory-listing-bar-meta">
               <span>
-                Displaying <strong>{filteredSubcategories.length}</strong> of{" "}
-                <strong>{subcategories.length}</strong> entries
+                Showing <strong>{filteredSubcategories.length}</strong> of{" "}
+                <strong>{subcategories.length}</strong> collections
               </span>
-              {(search || categoryFilter !== "all" || statusFilter !== "all") && (
+              {(search ||
+                categoryFilter !== "all" ||
+                statusFilter !== "all") && (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearch("");
                     setCategoryFilter("all");
                     setStatusFilter("all");
                   }}
-                  className="font-medium text-[#b8922a] underline decoration-[#d4af37] underline-offset-2 hover:text-black"
+                  className="elan-subcategory-reset-filters-btn"
                 >
                   Reset filters
                 </button>
@@ -785,148 +646,150 @@ export default function AdminSubCategories() {
 
           {/* Loading State */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-24 text-neutral-500">
-              <LoaderCircle className="animate-spin text-[#d4af37]" size={32} />
-              <p className="elan-display text-xl text-black">
+            <div className="elan-subcategory-loading-state">
+              <LoaderCircle
+                className="elan-subcategory-spin text-[#D4AF37]"
+                size={32}
+              />
+              <h3 className="elan-subcategory-loading-title">
                 Retrieving ÉLAN catalog architecture...
-              </p>
-              <p className="text-xs text-neutral-400">
+              </h3>
+              <p className="elan-subcategory-loading-sub">
                 Synchronizing with master boutique repository
               </p>
             </div>
           ) : filteredSubcategories.length === 0 ? (
             /* Empty State */
-            <div className="px-6 py-20 text-center">
-              <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center border border-[#d4af37]/60 bg-[#fdfbf6] text-[#b8922a] shadow-[0_0_20px_rgba(212,175,55,0.15)]">
-                <Layers size={32} />
+            <div className="elan-subcategory-empty-state">
+              <div className="elan-subcategory-empty-icon">
+                <Layers size={30} />
               </div>
-
-              <h3 className="elan-display text-3xl font-semibold text-black">
+              <h3 className="elan-subcategory-empty-title">
                 No subcategories located
               </h3>
-
-              <p className="mx-auto mt-2 max-w-md text-sm text-neutral-500">
+              <p className="elan-subcategory-empty-desc">
                 {search || categoryFilter !== "all" || statusFilter !== "all"
-                  ? "No collection records matched your criteria. Adjust your search or clear active filters."
-                  : "Your boys' shirt catalog does not have any subcategories yet. Create your first line below."}
+                  ? "No collection records matched your filter criteria. Adjust your search or clear active filters."
+                  : "Your boutique catalog does not contain any subcategories yet. Establish your first line below."}
               </p>
-
-              <div className="mt-7 flex items-center justify-center gap-3">
-                {(search || categoryFilter !== "all" || statusFilter !== "all") && (
+              <div className="elan-subcategory-empty-actions">
+                {(search ||
+                  categoryFilter !== "all" ||
+                  statusFilter !== "all") && (
                   <button
+                    type="button"
                     onClick={() => {
                       setSearch("");
                       setCategoryFilter("all");
                       setStatusFilter("all");
                     }}
-                    className="border border-neutral-300 bg-white px-5 py-3.5 text-xs font-bold tracking-wider text-neutral-700 transition hover:border-black hover:text-black"
+                    className="elan-subcategory-outline-btn"
                   >
-                    CLEAR FILTERS
+                    Clear Filters
                   </button>
                 )}
-
-                {/* EMPTY STATE ADD SUBCATEGORY BUTTON (GOLD BG, BLACK TEXT) */}
                 <button
+                  type="button"
                   onClick={openCreateForm}
-                  className="inline-flex items-center gap-2 bg-[#d4af37] px-6 py-3.5 text-xs font-bold tracking-wider text-black transition hover:bg-[#e6c35a] hover:shadow-[0_4px_18px_rgba(212,175,55,0.35)] active:scale-95"
+                  className="elan-subcategory-primary-btn"
                 >
-                  <Plus size={18} className="text-black" />
-                  <span className="font-bold text-black">ADD SUBCATEGORY</span>
+                  <Plus size={16} />
+                  <span>Add Subcategory</span>
                 </button>
               </div>
             </div>
           ) : viewMode === "grid" ? (
-            /* GRID CARDS VIEW */
-            <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 lg:grid-cols-3">
+            /* GRID VIEW */
+            <div className="elan-subcategory-grid-container">
               {filteredSubcategories.map((item) => (
-                <article
-                  key={item.id}
-                  className="group relative flex flex-col justify-between border border-neutral-200 bg-white transition-all duration-300 hover:border-[#d4af37] hover:shadow-xl hover:shadow-black/5"
-                >
+                <article key={item.id} className="elan-subcategory-card">
                   {/* Card Image Banner */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#faf8f3]">
+                  <div className="elan-subcategory-card-media">
                     {item.image ? (
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        className="elan-subcategory-card-img"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center text-[#d4af37]/70">
-                        <ImagePlus size={32} />
-                        <span className="mt-2 text-[10px] font-semibold tracking-widest text-neutral-400 uppercase">
-                          No Preview Available
-                        </span>
+                      <div className="elan-subcategory-card-placeholder">
+                        <ImagePlus size={28} />
+                        <span>No lookbook asset</span>
                       </div>
                     )}
 
                     {/* Status Badge */}
-                    <div className="absolute left-3 top-3">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold tracking-widest uppercase shadow-sm ${
-                          item.is_active
-                            ? "bg-black text-[#d4af37] border border-[#d4af37]/40"
-                            : "bg-white/95 text-neutral-600 border border-neutral-300"
+                    <div className="elan-subcategory-card-status-badge">
+                      <button
+                        type="button"
+                        onClick={() => toggleStatus(item)}
+                        className={`elan-subcategory-status-badge ${
+                          item.is_active ? "is-active" : "is-inactive"
                         }`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            item.is_active ? "bg-[#d4af37]" : "bg-neutral-400"
-                          }`}
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: "50%",
+                            backgroundColor: item.is_active
+                              ? "#D4AF37"
+                              : "#77736B",
+                            display: "inline-block",
+                          }}
                         />
-                        {item.is_active ? "Active" : "Archived"}
-                      </span>
+                        {item.is_active ? "Active" : "Inactive"}
+                      </button>
                     </div>
 
                     {/* Parent Category Pill */}
-                    <div className="absolute right-3 top-3">
-                      <span className="border border-black/10 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-neutral-800 backdrop-blur-sm">
-                        {parentName(item)}
-                      </span>
-                    </div>
+                    <span className="elan-subcategory-card-parent-pill">
+                      {parentName(item)}
+                    </span>
                   </div>
 
                   {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-5">
+                  <div className="elan-subcategory-card-body">
                     <div>
-                      <p className="text-[11px] font-semibold tracking-[0.2em] text-[#b8922a] uppercase">
-                        COLLECTION
-                      </p>
-                      <h3 className="elan-display mt-1 text-2xl font-semibold text-black">
-                        {item.name}
-                      </h3>
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-500">
-                        {item.description || "No description provided for this collection."}
+                      <span className="elan-subcategory-card-eyebrow">
+                        Collection
+                      </span>
+                      <h3 className="elan-subcategory-card-name">{item.name}</h3>
+                      <p className="elan-subcategory-card-desc">
+                        {item.description ||
+                          "No editorial description recorded."}
                       </p>
                     </div>
 
-                    {/* Card Actions */}
-                    <div className="mt-6 flex items-center justify-between border-t border-neutral-100 pt-4">
+                    <div className="elan-subcategory-card-footer">
                       <button
+                        type="button"
                         onClick={() => toggleStatus(item)}
-                        className={`text-xs font-semibold tracking-wider transition ${
-                          item.is_active
-                            ? "text-neutral-700 hover:text-black"
-                            : "text-[#b8922a] hover:text-black"
-                        }`}
+                        className="elan-subcategory-card-toggle-btn"
                       >
-                        {item.is_active ? "Deactivate" : "Activate"}
+                        {item.is_active
+                          ? "Deactivate line"
+                          : "Publish to boutique"}
                       </button>
 
-                      <div className="flex items-center gap-2">
+                      <div className="elan-subcategory-card-actions">
                         <button
+                          type="button"
                           onClick={() => openEditForm(item)}
                           aria-label={`Edit ${item.name}`}
-                          className="flex h-9 w-9 items-center justify-center border border-neutral-200 text-neutral-700 transition hover:border-[#d4af37] hover:bg-[#d4af37] hover:text-black"
+                          title="Edit subcategory"
+                          className="elan-subcategory-icon-action-btn"
                         >
-                          <Pencil size={15} />
+                          <Pencil size={14} />
                         </button>
                         <button
+                          type="button"
                           onClick={() => setDeleteId(item.id)}
                           aria-label={`Delete ${item.name}`}
-                          className="flex h-9 w-9 items-center justify-center border border-neutral-200 text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#d4af37]"
+                          title="Delete subcategory"
+                          className="elan-subcategory-icon-action-btn is-delete"
                         >
-                          <Trash2 size={15} />
+                          <Trash2 size={14} />
                         </button>
                       </div>
                     </div>
@@ -935,393 +798,346 @@ export default function AdminSubCategories() {
               ))}
             </div>
           ) : (
-            /* TABLE VIEW (DESKTOP & TABLET) */
-            <>
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left">
-                  <thead className="border-b border-black bg-black text-[11px] tracking-[0.16em] text-[#d4af37] uppercase">
-                    <tr>
-                      <th className="px-6 py-4 font-semibold">Visual</th>
-                      <th className="px-6 py-4 font-semibold">Subcategory Title</th>
-                      <th className="px-6 py-4 font-semibold">Parent Category</th>
-                      <th className="px-6 py-4 font-semibold">Visibility</th>
-                      <th className="px-6 py-4 text-right font-semibold">Management</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-neutral-200">
-                    {filteredSubcategories.map((item) => (
-                      <tr
-                        key={item.id}
-                        className="group transition-colors hover:bg-[#fbf9f4]"
-                      >
-                        {/* Thumbnail Visual */}
-                        <td className="px-6 py-4.5 align-middle">
+            /* TABLE VIEW */
+            <div className="elan-subcategory-table-wrapper">
+              <table className="elan-subcategory-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: 80 }}>Visual</th>
+                    <th>Subcategory Name</th>
+                    <th>Parent Category</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    {hasCreatedDate && <th>Created Date</th>}
+                    <th style={{ textAlign: "right" }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredSubcategories.map((item) => (
+                    <tr key={item.id}>
+                      {/* Image Thumbnail */}
+                      <td>
+                        <div className="elan-subcategory-cell-thumb">
                           {item.image ? (
-                            <div className="relative h-14 w-14 overflow-hidden border border-neutral-200 bg-neutral-100 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:border-[#d4af37]">
-                              <img
-                                src={item.image}
-                                alt={item.name}
-                                className="h-full w-full object-cover"
-                              />
-                            </div>
+                            <img src={item.image} alt={item.name} />
                           ) : (
-                            <div className="flex h-14 w-14 items-center justify-center border border-dashed border-[#d4af37]/50 bg-[#fdfbf6] text-[#b8922a]">
-                              <ImagePlus size={18} />
-                            </div>
+                            <ImagePlus size={18} />
                           )}
-                        </td>
-
-                        {/* Title & Description */}
-                        <td className="px-6 py-4.5 align-middle">
-                          <p className="elan-display text-xl font-semibold text-black transition group-hover:text-[#b8922a]">
-                            {item.name}
-                          </p>
-                          <p className="mt-0.5 max-w-sm truncate text-xs text-neutral-400">
-                            {item.description || "No description provided"}
-                          </p>
-                        </td>
-
-                        {/* Parent Category */}
-                        <td className="px-6 py-4.5 align-middle">
-                          <span className="inline-flex items-center gap-1.5 border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-800">
-                            <FolderTree size={12} className="text-[#b8922a]" />
-                            {parentName(item)}
-                          </span>
-                        </td>
-
-                        {/* Status Toggle Switch */}
-                        <td className="px-6 py-4.5 align-middle">
-                          <button
-                            type="button"
-                            onClick={() => toggleStatus(item)}
-                            title="Toggle public visibility"
-                            className={`group/btn inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold tracking-wider transition ${
-                              item.is_active
-                                ? "bg-black text-[#d4af37] hover:bg-neutral-800"
-                                : "border border-neutral-300 bg-white text-neutral-500 hover:border-black hover:text-black"
-                            }`}
-                          >
-                            <span
-                              className={`h-2 w-2 rounded-full ${
-                                item.is_active
-                                  ? "bg-[#d4af37] shadow-[0_0_6px_#d4af37]"
-                                  : "bg-neutral-300"
-                              }`}
-                            />
-                            <span>{item.is_active ? "ACTIVE" : "INACTIVE"}</span>
-                          </button>
-                        </td>
-
-                        {/* Action Buttons */}
-                        <td className="px-6 py-4.5 text-right align-middle">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => openEditForm(item)}
-                              title="Edit Subcategory"
-                              aria-label={`Edit ${item.name}`}
-                              className="border border-neutral-200 bg-white p-2.5 text-neutral-700 transition hover:border-[#d4af37] hover:bg-[#d4af37] hover:text-black active:scale-95"
-                            >
-                              <Pencil size={15} />
-                            </button>
-
-                            <button
-                              onClick={() => setDeleteId(item.id)}
-                              title="Delete Subcategory"
-                              aria-label={`Delete ${item.name}`}
-                              className="border border-neutral-200 bg-white p-2.5 text-neutral-700 transition hover:border-black hover:bg-black hover:text-[#d4af37] active:scale-95"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* MOBILE RESPONSIVE CARDS */}
-              <div className="divide-y divide-neutral-200 md:hidden">
-                {filteredSubcategories.map((item) => (
-                  <div key={item.id} className="p-4 transition hover:bg-[#faf9f4]">
-                    <div className="flex gap-4">
-                      {item.image ? (
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-20 w-20 shrink-0 border border-neutral-200 bg-neutral-100 object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-20 w-20 shrink-0 items-center justify-center border border-dashed border-[#d4af37]/60 bg-[#fdfbf7] text-[#d4af37]">
-                          <ImagePlus size={22} />
                         </div>
-                      )}
+                      </td>
 
-                      <div className="min-w-0 flex-1">
-                        <span className="inline-block border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600">
+                      {/* Subcategory Name */}
+                      <td>
+                        <div className="elan-subcategory-cell-title">
+                          {item.name}
+                        </div>
+                      </td>
+
+                      {/* Parent Category */}
+                      <td>
+                        <span className="elan-subcategory-parent-pill">
+                          <FolderTree size={12} className="text-[#AA8222]" />
                           {parentName(item)}
                         </span>
+                      </td>
 
-                        <h3 className="elan-display mt-1 text-xl font-semibold leading-tight text-black">
-                          {item.name}
-                        </h3>
+                      {/* Description */}
+                      <td>
+                        <div
+                          className="elan-subcategory-cell-desc"
+                          title={item.description}
+                        >
+                          {item.description || "—"}
+                        </div>
+                      </td>
 
-                        <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
-                          {item.description || "No description"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleStatus(item)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${
-                          item.is_active
-                            ? "bg-black text-[#d4af37]"
-                            : "border border-neutral-300 bg-white text-neutral-600"
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            item.is_active ? "bg-[#d4af37]" : "bg-neutral-400"
+                      {/* Status */}
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus(item)}
+                          title="Click to toggle public visibility"
+                          className={`elan-subcategory-status-badge ${
+                            item.is_active ? "is-active" : "is-inactive"
                           }`}
-                        />
-                        {item.is_active ? "Active" : "Inactive"}
-                      </button>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => openEditForm(item)}
-                          aria-label={`Edit ${item.name}`}
-                          className="border border-neutral-200 bg-white p-2.5 text-neutral-700 active:bg-[#d4af37]"
                         >
-                          <Pencil size={15} />
+                          <span
+                            style={{
+                              width: 6,
+                              height: 6,
+                              borderRadius: "50%",
+                              backgroundColor: item.is_active
+                                ? "#D4AF37"
+                                : "#77736B",
+                              display: "inline-block",
+                            }}
+                          />
+                          {item.is_active ? "Active" : "Inactive"}
                         </button>
+                      </td>
 
-                        <button
-                          onClick={() => setDeleteId(item.id)}
-                          aria-label={`Delete ${item.name}`}
-                          className="border border-neutral-200 bg-white p-2.5 text-neutral-700 active:bg-black active:text-white"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
+                      {/* Created Date (only if present) */}
+                      {hasCreatedDate && (
+                        <td>
+                          <span className="elan-subcategory-cell-date">
+                            {formatDate(item.created_at || item.created_date)}
+                          </span>
+                        </td>
+                      )}
+
+                      {/* Actions */}
+                      <td>
+                        <div className="elan-subcategory-actions-cell">
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(item)}
+                            title="Edit Subcategory"
+                            aria-label={`Edit ${item.name}`}
+                            className="elan-subcategory-icon-action-btn"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteId(item.id)}
+                            title="Delete Subcategory"
+                            aria-label={`Delete ${item.name}`}
+                            className="elan-subcategory-icon-action-btn is-delete"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       </main>
 
       {/* ======================================================== */}
-      {/* PREMIUM DIALOG MESSAGE BOX 1: CREATE / EDIT SUBCATEGORY  */}
+      {/* 5. ADD / EDIT SUBCATEGORY MODAL                          */}
       {/* ======================================================== */}
       {showForm && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/85 p-0 backdrop-blur-md sm:items-center sm:p-4"
+          className="elan-subcategory-modal-scrim"
           role="dialog"
           aria-modal="true"
-          aria-label={editingId ? "Edit Subcategory" : "Create Subcategory"}
+          aria-label={editingId ? "Edit Subcategory" : "Create New Subcategory"}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeForm();
+          }}
         >
-          <div className="elan-pop elan-dialog-shadow relative my-auto w-full max-w-2xl border border-[#d4af37]/50 bg-white">
-            {/* Modal Top Gold Accent Bar */}
-            <div className="h-1.5 bg-gradient-to-r from-black via-[#d4af37] to-black" />
+          <div className="elan-subcategory-modal-card">
+            <div className="elan-subcategory-modal-accent-line" />
 
             {/* Modal Header */}
-            <div className="flex items-start justify-between bg-[#080808] px-6 py-6 text-white sm:px-8">
+            <div className="elan-subcategory-modal-header">
               <div>
-                <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.24em] text-[#d4af37]">
-                  <Sparkles size={13} className="text-[#d4af37]" />
-                  <span>ÉLAN ATELIER · CATALOG MANAGEMENT</span>
+                <div className="elan-subcategory-modal-monogram">
+                  <Sparkles size={12} />
+                  <span>ÉLAN Collection Editor</span>
                 </div>
-                <h2 className="elan-display mt-1 text-2xl font-semibold sm:text-3xl">
+                <h2 className="elan-subcategory-modal-title">
                   {editingId ? "Edit Subcategory" : "Create New Subcategory"}
                 </h2>
-                <p className="mt-1 text-xs text-neutral-400">
+                <p className="elan-subcategory-modal-subtitle">
                   {editingId
-                    ? "Update collection title, parent relationship, and lookbook asset."
-                    : "Establish a new boys' shirt style line in your storefront."}
+                    ? "Update collection specifications, parent association, and lookbook visual."
+                    : "Add a refined new subcategory line to your menswear catalog."}
                 </p>
               </div>
 
               <button
+                type="button"
                 onClick={closeForm}
                 aria-label="Close dialog"
-                className="flex h-9 w-9 items-center justify-center border border-white/10 text-neutral-400 transition hover:border-[#d4af37] hover:text-[#d4af37] active:scale-95"
+                className="elan-subcategory-modal-close-btn"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="elan-gold-rule" />
+            <div className="elan-subcategory-gold-rule" />
 
             {/* Modal Form */}
-            <form onSubmit={handleSubmit} className="space-y-5 p-6 sm:p-8">
-              {/* Form Validation Alert Box */}
+            <form onSubmit={handleSubmit} className="elan-subcategory-form">
               {error && (
-                <div className="flex items-start gap-3 border-l-4 border-amber-600 bg-amber-50 p-4 text-sm text-neutral-900">
+                <div className="elan-subcategory-alert-box" role="alert">
                   <AlertTriangle
                     size={18}
-                    className="mt-0.5 shrink-0 text-amber-700"
+                    className="text-[#AA8222] shrink-0"
                   />
-                  <div className="flex-1">
-                    <p className="font-semibold text-amber-900">Attention Required</p>
-                    <p className="mt-0.5 text-xs text-amber-800">{error}</p>
+                  <div>
+                    <strong style={{ display: "block", marginBottom: 2 }}>
+                      Attention Required
+                    </strong>
+                    <span>{error}</span>
                   </div>
                 </div>
               )}
 
-              {/* PARENT CATEGORY SELECT */}
-              <div>
-                <label className="mb-2 block text-xs font-bold tracking-wider text-black uppercase">
-                  Parent Category <span className="text-[#b8922a]">*</span>
-                </label>
-                <select
-                  name="category"
-                  value={form.category}
-                  onChange={handleChange}
-                  required
-                  className={fieldClass}
-                >
-                  <option value="">Select a parent category</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={String(category.id)}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-1.5 text-[11px] text-neutral-400">
-                  Defines the master category where this subcategory appears.
-                </p>
-              </div>
+              <div className="elan-subcategory-form-grid">
+                {/* Parent Category */}
+                <div className="elan-subcategory-form-group">
+                  <label className="elan-subcategory-form-label">
+                    Parent Category <span>*</span>
+                  </label>
+                  <select
+                    name="category"
+                    value={form.category}
+                    onChange={handleChange}
+                    required
+                    className="elan-subcategory-form-select"
+                  >
+                    <option value="">Select a parent category</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={String(category.id)}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="elan-subcategory-form-hint">
+                    Primary department where this subcategory resides
+                  </span>
+                </div>
 
-              {/* SUBCATEGORY NAME */}
-              <div>
-                <label className="mb-2 block text-xs font-bold tracking-wider text-black uppercase">
-                  Subcategory Title <span className="text-[#b8922a]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  required
-                  maxLength={150}
-                  placeholder="e.g., Casual Linen Shirts, Oxford Formals, Polo Tees"
-                  className={fieldClass}
-                />
-              </div>
+                {/* Subcategory Name */}
+                <div className="elan-subcategory-form-group">
+                  <label className="elan-subcategory-form-label">
+                    Subcategory Name <span>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    required
+                    maxLength={150}
+                    placeholder="e.g. Classic Oxford, Linen Button-Down, Resort Casual"
+                    className="elan-subcategory-form-input"
+                  />
+                  <span className="elan-subcategory-form-hint">
+                    Exquisite collection name shown to customers
+                  </span>
+                </div>
 
-              {/* DESCRIPTION */}
-              <div>
-                <label className="mb-2 block text-xs font-bold tracking-wider text-black uppercase">
-                  Editorial Description
-                </label>
-                <textarea
-                  name="description"
-                  value={form.description}
-                  onChange={handleChange}
-                  rows={3}
-                  placeholder="Describe the fabric, silhouette, or occasion suitable for this shirt subcategory..."
-                  className={`${fieldClass} resize-none`}
-                />
-              </div>
+                {/* Description */}
+                <div className="elan-subcategory-form-group elan-subcategory-form-full">
+                  <label className="elan-subcategory-form-label">
+                    Editorial Description
+                  </label>
+                  <textarea
+                    name="description"
+                    value={form.description}
+                    onChange={handleChange}
+                    rows={3}
+                    placeholder="Describe the silhouette, fabric, weave, or occasion suitable for this collection line..."
+                    className="elan-subcategory-form-textarea"
+                  />
+                </div>
 
-              {/* IMAGE UPLOAD WITH PREVIEW */}
-              <div>
-                <label className="mb-2 block text-xs font-bold tracking-wider text-black uppercase">
-                  Lookbook Visual / Banner
-                </label>
-
-                <div className="relative">
-                  <label className="group flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-[#d4af37]/60 bg-[#faf8f2] p-6 text-center transition hover:border-[#d4af37] hover:bg-[#f6f2e8]">
+                {/* Image Upload Area */}
+                <div className="elan-subcategory-form-group elan-subcategory-form-full">
+                  <label className="elan-subcategory-form-label">
+                    Lookbook Visual Asset
+                  </label>
+                  <label className="elan-subcategory-dropzone">
                     {imagePreview ? (
-                      <div className="relative mb-3">
+                      <div className="elan-subcategory-preview-wrap">
                         <img
                           src={imagePreview}
-                          alt="Selected Lookbook"
-                          className="h-32 w-32 border-2 border-white object-cover shadow-md"
+                          alt="Asset preview"
+                          className="elan-subcategory-preview-img"
                         />
                         <button
                           type="button"
                           onClick={removeSelectedImage}
                           title="Remove image"
-                          className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black text-[#d4af37] shadow-lg hover:bg-neutral-800"
+                          className="elan-subcategory-remove-img-btn"
                         >
                           <X size={14} />
                         </button>
                       </div>
                     ) : (
-                      <div className="mb-3 flex h-14 w-14 items-center justify-center border border-[#d4af37]/40 bg-white text-[#b8922a] transition-transform group-hover:scale-110">
-                        <ImagePlus size={26} />
+                      <div className="elan-subcategory-dropzone-icon">
+                        <ImagePlus size={22} />
                       </div>
                     )}
 
-                    <span className="text-sm font-semibold text-black">
-                      {imagePreview ? "Replace Selected Asset" : "Select Lookbook Photograph"}
+                    <span className="elan-subcategory-dropzone-text">
+                      {imagePreview
+                        ? "Replace Selected Asset"
+                        : "Select Lookbook Photograph"}
                     </span>
-                    <span className="mt-1 text-xs text-neutral-500">
-                      JPG, PNG or WEBP formats · High resolution · Up to 5 MB
+                    <span className="elan-subcategory-dropzone-sub">
+                      JPG, PNG, or WEBP · High-resolution atelier asset · Up to 5 MB
                     </span>
 
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={handleImageChange}
-                      className="hidden"
+                      style={{ display: "none" }}
                     />
                   </label>
                 </div>
-              </div>
 
-              {/* ACTIVE STOREFRONT STATUS */}
-              <div className="border border-neutral-200 bg-[#fbf9f4] p-4">
-                <label className="flex cursor-pointer items-start gap-3">
-                  <input
-                    type="checkbox"
-                    name="is_active"
-                    checked={form.is_active}
-                    onChange={handleChange}
-                    className="mt-0.5 h-4 w-4 accent-black"
-                  />
-                  <div>
-                    <span className="block text-sm font-semibold text-black">
-                      Publish to Active Boutique
-                    </span>
-                    <span className="block text-xs text-neutral-500">
-                      When enabled, this subcategory and its associated shirts will be visible in store navigation and filter menus.
-                    </span>
+                {/* Active Storefront Toggle */}
+                <div className="elan-subcategory-form-group elan-subcategory-form-full">
+                  <div className="elan-subcategory-toggle-box">
+                    <input
+                      type="checkbox"
+                      id="subcat-is-active"
+                      name="is_active"
+                      checked={form.is_active}
+                      onChange={handleChange}
+                      className="elan-subcategory-toggle-input"
+                    />
+                    <label
+                      htmlFor="subcat-is-active"
+                      style={{ cursor: "pointer" }}
+                    >
+                      <span className="elan-subcategory-toggle-title">
+                        Publish to Active Boutique
+                      </span>
+                      <span className="elan-subcategory-toggle-desc">
+                        When active, this subcategory and its associated luxury products are visible in client navigation and filters.
+                      </span>
+                    </label>
                   </div>
-                </label>
+                </div>
               </div>
 
-              {/* MODAL ACTION BUTTONS */}
-              <div className="flex flex-col-reverse gap-3 border-t border-neutral-200 pt-6 sm:flex-row sm:justify-end">
+              {/* Modal Footer */}
+              <div className="elan-subcategory-modal-footer">
                 <button
                   type="button"
                   onClick={closeForm}
-                  className="border border-neutral-300 px-6 py-3.5 text-xs font-bold tracking-wider text-neutral-700 transition hover:border-black hover:text-black"
+                  className="elan-subcategory-outline-btn"
                 >
-                  DISCARD
+                  Cancel
                 </button>
 
-                {/* MODAL SUBMIT BUTTON (GOLD BG, BLACK TEXT) */}
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 bg-[#d4af37] px-8 py-3.5 text-xs font-bold tracking-[0.16em] text-black transition hover:bg-[#e6c35a] hover:shadow-[0_4px_22px_rgba(212,175,55,0.4)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="elan-subcategory-primary-btn"
                 >
-                  {saving && <LoaderCircle size={16} className="animate-spin text-black" />}
-                  <span className="font-bold text-black">
+                  {saving && (
+                    <LoaderCircle
+                      size={16}
+                      className="elan-subcategory-spin"
+                    />
+                  )}
+                  <span>
                     {saving
-                      ? "RECORDING..."
+                      ? "Saving..."
                       : editingId
-                      ? "SAVE CHANGES"
-                      : "ADD SUBCATEGORY"}
+                      ? "Save Changes"
+                      : "Create Subcategory"}
                   </span>
                 </button>
               </div>
@@ -1331,58 +1147,60 @@ export default function AdminSubCategories() {
       )}
 
       {/* ======================================================== */}
-      {/* PREMIUM DIALOG MESSAGE BOX 2: DELETE CONFIRMATION        */}
+      {/* 6. DELETE CONFIRMATION MODAL                             */}
       {/* ======================================================== */}
       {deleteId && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          className="elan-subcategory-modal-scrim"
           role="alertdialog"
           aria-modal="true"
           aria-label="Confirm Subcategory Removal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeleteId(null);
+          }}
         >
-          <div className="elan-pop elan-dialog-shadow w-full max-w-md border border-[#d4af37]/60 bg-white">
-            <div className="h-1.5 bg-gradient-to-r from-black via-[#d4af37] to-black" />
+          <div className="elan-subcategory-modal-card elan-subcategory-modal-card--sm">
+            <div className="elan-subcategory-modal-accent-line" />
 
-            <div className="p-7 text-center sm:p-9">
-              {/* Luxury Crest Emblem */}
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center border border-[#d4af37] bg-black text-[#d4af37] shadow-[0_0_24px_rgba(212,175,55,0.25)]">
+            <div className="elan-subcategory-dialog-body">
+              <div className="elan-subcategory-dialog-icon">
                 <Trash2 size={24} />
               </div>
 
-              <div className="inline-flex items-center gap-2 border border-[#b8922a]/30 bg-[#faf7f0] px-3 py-1 text-[10px] font-bold tracking-[0.24em] text-[#b8922a] uppercase">
-                <span>✦ CATALOG REMOVAL ✦</span>
+              <div
+                className="elan-subcategory-eyebrow"
+                style={{ marginBottom: 8 }}
+              >
+                <span>✦ Catalog Removal ✦</span>
               </div>
 
-              <h2 className="elan-display mt-3 text-3xl font-semibold text-black">
+              <h2 className="elan-subcategory-dialog-title">
                 Delete Subcategory?
               </h2>
 
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+              <p className="elan-subcategory-dialog-desc">
                 Are you sure you wish to permanently remove{" "}
-                <strong className="text-black">
-                  "{deletingItem?.name || "this item"}"
+                <strong>
+                  "{deletingItem?.name || "this subcategory"}"
                 </strong>{" "}
-                from ÉLAN? This action cannot be reversed.
+                from the ÉLAN catalog? This action cannot be undone.
               </p>
 
-              <div className="elan-gold-rule my-6" />
-
-              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
+              <div className="elan-subcategory-dialog-actions">
                 <button
                   type="button"
                   onClick={() => setDeleteId(null)}
-                  className="border border-neutral-300 px-6 py-3.5 text-xs font-bold tracking-wider text-neutral-700 transition hover:border-black hover:text-black"
+                  className="elan-subcategory-outline-btn"
                 >
-                  KEEP IN BOUTIQUE
+                  Keep in Boutique
                 </button>
 
-                {/* CONFIRM DELETE BUTTON (BLACK & GOLD EMBLEM) */}
                 <button
                   type="button"
                   onClick={handleDelete}
-                  className="bg-black px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-[#d4af37] transition hover:bg-neutral-800 hover:shadow-lg active:scale-95"
+                  className="elan-subcategory-delete-confirm-btn"
                 >
-                  CONFIRM REMOVAL
+                  Confirm Removal
                 </button>
               </div>
             </div>
@@ -1391,11 +1209,11 @@ export default function AdminSubCategories() {
       )}
 
       {/* ======================================================== */}
-      {/* PREMIUM DIALOG MESSAGE BOX 3: SUCCESS / ERROR DIALOG     */}
+      {/* 7. SUCCESS / SYSTEM NOTICE DIALOG                        */}
       {/* ======================================================== */}
       {showNotice && !deleteId && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          className="elan-subcategory-modal-scrim"
           role="alertdialog"
           aria-modal="true"
           aria-label={success ? "Success Notification" : "Error Notification"}
@@ -1405,45 +1223,48 @@ export default function AdminSubCategories() {
           }}
         >
           <div
-            className="elan-pop elan-dialog-shadow w-full max-w-sm border border-[#d4af37]/60 bg-white"
+            className="elan-subcategory-modal-card elan-subcategory-modal-card--sm"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-1.5 bg-gradient-to-r from-black via-[#d4af37] to-black" />
+            <div className="elan-subcategory-modal-accent-line" />
 
-            <div className="p-7 text-center sm:p-8">
-              {/* Luxury Crest Badge */}
+            <div className="elan-subcategory-dialog-body">
               <div
-                className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center border shadow-lg ${
-                  success
-                    ? "border-[#d4af37] bg-black text-[#d4af37] shadow-[0_0_24px_rgba(212,175,55,0.25)]"
-                    : "border-black bg-neutral-900 text-amber-400 shadow-[0_0_24px_rgba(0,0,0,0.3)]"
-                }`}
+                className="elan-subcategory-dialog-icon"
+                style={{
+                  backgroundColor: success ? "#080808" : "#221100",
+                  borderColor: success ? "#D4AF37" : "#E28B20",
+                  color: success ? "#D4AF37" : "#E28B20",
+                }}
               >
                 {success ? <Check size={28} /> : <AlertTriangle size={26} />}
               </div>
 
-              <p className="text-[10px] font-bold tracking-[0.24em] text-[#b8922a] uppercase">
-                {success ? "✦ CONFIRMATION ✦" : "✦ SYSTEM NOTICE ✦"}
-              </p>
+              <div
+                className="elan-subcategory-eyebrow"
+                style={{ marginBottom: 8 }}
+              >
+                <span>{success ? "✦ Confirmation ✦" : "✦ System Notice ✦"}</span>
+              </div>
 
-              <h2 className="elan-display mt-1 text-3xl font-semibold text-black">
+              <h2 className="elan-subcategory-dialog-title">
                 {success ? "Action Completed" : "Action Unsuccessful"}
               </h2>
 
-              <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+              <p className="elan-subcategory-dialog-desc">
                 {success || error}
               </p>
 
-              {/* DISMISS / CONTINUE BUTTON (GOLD BG, BLACK TEXT) */}
               <button
                 type="button"
                 onClick={() => {
                   setSuccess("");
                   setError("");
                 }}
-                className="mt-6 w-full bg-[#d4af37] py-3.5 text-xs font-bold tracking-[0.16em] text-black transition hover:bg-[#e6c35a] hover:shadow-[0_4px_16px_rgba(212,175,55,0.35)] active:scale-[0.98]"
+                className="elan-subcategory-primary-btn"
+                style={{ width: "100%", justifyContent: "center" }}
               >
-                {success ? "CONTINUE" : "DISMISS"}
+                <span>{success ? "Continue" : "Dismiss"}</span>
               </button>
             </div>
           </div>

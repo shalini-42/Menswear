@@ -1,1195 +1,1027 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap");
+/* ==========================================================================
+   ÉLAN LUXURY HOMEPAGE STYLES
+   Fonts: Italiana (headings), Nunito (body text)
+   Palette: Deep Charcoal/Black, Cream (#F7F4EE), Warm Brown (#8B5A2B), Champagne Gold (#C5A880)
+   ========================================================================== */
 
-.elan-home {
-  --black: #080808;
-  --black-2: #111;
-  --ivory: #f7f5ef;
-  --white: #fff;
-  --gold: #d4af37;
-  --gold-light: #eddaa0;
-  --gold-dark: #aa8428;
-  --muted: #89857d;
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --sans: "Inter", Arial, sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Italiana&family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap');
 
+:root {
+  --elan-font-heading: 'Italiana', serif;
+  --elan-font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --elan-bg-dark: #0a0a0a;
+  --elan-bg-card-dark: #141414;
+  --elan-bg-light: #f7f4ee;
+  --elan-bg-card-light: #ffffff;
+
+  --elan-text-dark: #111111;
+  --elan-text-muted-dark: #666666;
+  --elan-text-light: #f7f4ee;
+  --elan-text-muted-light: #cbc6bd;
+
+  --elan-gold: #c5a880;
+  --elan-gold-hover: #dcc19e;
+  --elan-warm-brown: #8b5a2b;
+  --elan-warm-brown-hover: #a26d39;
+
+  --elan-border-dark: rgba(197, 168, 128, 0.2);
+  --elan-border-light: rgba(0, 0, 0, 0.08);
+
+  --elan-transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* BASE STYLES */
+.elan-home-root {
+  font-family: var(--elan-font-body);
+  color: var(--elan-text-dark);
+  background-color: var(--elan-bg-light);
+  overflow-x: hidden;
   width: 100%;
-  overflow: hidden;
-  background: var(--black);
-  color: var(--white);
-  font-family: var(--sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-.elan-home *,
-.elan-home *::before,
-.elan-home *::after {
-  box-sizing: border-box;
-}
-
-.elan-home img {
-  display: block;
-  max-width: 100%;
-}
-
-.elan-home a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.elan-home button,
-.elan-home input {
-  font: inherit;
 }
 
 .elan-container {
-  width: min(1380px, calc(100% - 90px));
+  max-width: 1480px;
   margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* SECTION UTILITIES */
+.elan-section {
+  padding: 6.5rem 0;
+  position: relative;
+  scroll-margin-top: 84px;
+}
+
+.text-center {
+  text-align: center;
 }
 
 .elan-eyebrow {
   display: inline-block;
-  color: var(--gold);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 4px;
-  line-height: 1.8;
+  font-family: var(--elan-font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  font-weight: 700;
+  color: var(--elan-warm-brown);
   text-transform: uppercase;
+  margin-bottom: 0.85rem;
 }
 
-.elan-section {
-  padding: 105px 0;
+.elan-eyebrow--gold {
+  color: var(--elan-gold);
 }
 
-.elan-section-dark {
-  background: #090909;
-  color: var(--white);
-}
-
-.elan-section-light {
-  background: #fff;
-  color: var(--black);
-}
-
-.elan-section-ivory {
-  background: var(--ivory);
-  color: var(--black);
-}
-
-/* =========================================================
-   HERO CAROUSEL
-========================================================= */
-
-.elan-hero {
-  position: relative;
-  min-height: min(790px, 90vh);
-  min-height: min(790px, 90svh);
-  display: flex;
-  align-items: center;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 75% 45%, rgba(151, 111, 34, .17), transparent 38%),
-    linear-gradient(115deg, #080808 0%, #10100f 55%, #080808 100%);
-}
-
-.elan-hero-bg-glow {
-  position: absolute;
-  z-index: -1;
-  width: 680px;
-  height: 680px;
-  right: 6%;
-  top: 4%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(212,175,55,.13), transparent 68%);
-  filter: blur(12px);
-  animation: elanGlow 8s ease-in-out infinite alternate;
-}
-
-@keyframes elanGlow {
-  from { transform: scale(.88); opacity: .55; }
-  to { transform: scale(1.13); opacity: 1; }
-}
-
-.elan-hero-stage {
-  position: absolute;
-  inset: 0;
-  perspective: 1500px;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.elan-hero-product {
-  position: absolute;
-  top: 50%;
-  right: 8%;
-  width: min(44vw, 570px);
-  height: min(620px, 76%);
-  display: block;
-  overflow: hidden;
-  border: 1px solid rgba(212,175,55,.2);
-  background: #171717;
-  box-shadow: 0 35px 100px rgba(0,0,0,.55);
-  transform-origin: center;
-  transition:
-    transform 1.2s cubic-bezier(.2,.8,.2,1),
-    opacity 1s ease,
-    filter 1s ease;
-}
-
-.elan-hero-product-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.elan-hero-product-active {
-  z-index: 3;
-  opacity: 1;
-  filter: none;
-  transform: translateY(-50%) translateX(0) rotateY(-7deg) scale(1);
-  animation: elanHeroFloat 7s ease-in-out infinite;
-  pointer-events: auto;
-}
-
-@keyframes elanHeroFloat {
-  0%, 100% { margin-top: 0; }
-  50% { margin-top: -10px; }
-}
-
-.elan-hero-product-next {
-  z-index: 2;
-  opacity: .42;
-  filter: brightness(.48) saturate(.7);
-  transform: translateY(-48%) translateX(37%) rotateY(-24deg) scale(.78);
-}
-
-.elan-hero-product-previous {
-  z-index: 1;
-  opacity: .2;
-  filter: brightness(.35);
-  transform: translateY(-52%) translateX(-28%) rotateY(22deg) scale(.68);
-}
-
-.elan-hero-product-hidden {
-  opacity: 0;
-  transform: translateY(-50%) translateX(70%) rotateY(-30deg) scale(.55);
-}
-
-.elan-hero-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, #080808 0%, rgba(8,8,8,.98) 28%, rgba(8,8,8,.78) 48%, rgba(8,8,8,.15) 76%, rgba(8,8,8,.32) 100%),
-    linear-gradient(0deg, #080808 0%, transparent 28%, transparent 75%, rgba(0,0,0,.3));
-}
-
-.elan-hero-content {
-  position: relative;
-  z-index: 5;
-  padding-top: 95px;
-  padding-bottom: 115px;
-  pointer-events: none;
-}
-
-.elan-hero-copy {
-  max-width: 660px;
-  animation: elanCopyIn .9s both;
-}
-
-@keyframes elanCopyIn {
-  from { opacity: 0; transform: translateY(25px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.elan-hero-line {
-  width: 76px;
-  height: 1px;
-  margin: 22px 0 26px;
-  background: linear-gradient(90deg, var(--gold), transparent);
-}
-
-.elan-hero-kicker {
-  color: rgba(255,255,255,.72);
-  font-size: 10px;
-  letter-spacing: 3px;
-  margin: 0 0 15px;
-}
-
-.elan-hero h1 {
-  margin: 0;
-  color: #fff;
-  font-family: var(--serif);
-  font-size: clamp(55px, 7vw, 105px);
+.elan-heading {
+  font-family: var(--elan-font-heading);
+  font-size: 2.85rem;
+  line-height: 1.15;
   font-weight: 400;
-  line-height: .88;
-  letter-spacing: -2px;
-  text-shadow: 0 10px 35px rgba(0,0,0,.35);
+  letter-spacing: 0.03em;
+  color: var(--elan-text-dark);
+  margin: 0 0 1.25rem 0;
 }
 
-.elan-hero h1 em {
-  color: var(--gold-light);
-  font-weight: 400;
+.elan-heading--large {
+  font-size: 3.4rem;
 }
 
-.elan-hero-description {
-  max-width: 450px;
-  margin: 27px 0 0;
-  color: rgba(255,255,255,.72);
-  font-size: 13px;
-  font-weight: 300;
-  line-height: 2;
+.elan-heading--light {
+  color: var(--elan-text-light);
 }
 
-.elan-hero-featured {
+.elan-description {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--elan-text-muted-dark);
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.elan-description--light {
+  color: var(--elan-text-muted-light);
+}
+
+.elan-section-header {
+  margin-bottom: 4rem;
+}
+
+.elan-section-header--split {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-top: 26px;
-  padding-left: 14px;
-  border-left: 1px solid var(--gold);
-}
-
-.elan-hero-featured span {
-  color: var(--gold);
-  font-size: 9px;
-  letter-spacing: 2.5px;
-}
-
-.elan-hero-featured strong {
-  color: white;
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 500;
-}
-
-.elan-hero-featured b {
-  color: var(--gold-light);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.elan-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 13px;
-  margin-top: 32px;
-  pointer-events: auto;
-}
-
-.elan-gold-button,
-.elan-outline-button {
-  min-height: 49px;
-  padding: 0 23px;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-  transition: .35s ease;
-}
-
-.elan-gold-button {
-  color: #090909 !important;
-  background: linear-gradient(120deg, #f0dfa8, #d4af37 55%, #ad8425);
-  border: 1px solid var(--gold);
-}
-
-.elan-gold-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px rgba(212,175,55,.25);
-}
-
-.elan-outline-button {
-  color: #fff !important;
-  border: 1px solid rgba(255,255,255,.35);
-  background: rgba(0,0,0,.12);
-}
-
-.elan-outline-button:hover {
-  border-color: var(--gold);
-  color: var(--gold-light) !important;
-  background: rgba(212,175,55,.08);
-}
-
-.elan-hero-bottom {
-  position: absolute;
-  z-index: 7;
-  left: 50%;
-  bottom: 32px;
-  width: min(1380px, calc(100% - 90px));
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 2rem;
 }
 
-.elan-hero-counter {
-  display: flex;
+.elan-link-arrow {
+  color: var(--elan-warm-brown);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  display: inline-flex;
   align-items: center;
-  gap: 13px;
+  gap: 0.4rem;
+  white-space: nowrap;
+  transition: var(--elan-transition);
 }
 
-.elan-hero-counter strong {
-  color: var(--gold);
-  font-family: var(--serif);
-  font-size: 25px;
-  font-weight: 500;
+.elan-link-arrow:hover {
+  color: var(--elan-warm-brown-hover);
+  transform: translateX(4px);
 }
 
-.elan-hero-counter span {
-  width: 38px;
-  height: 1px;
-  background: rgba(212,175,55,.6);
-}
-
-.elan-hero-counter small {
-  color: rgba(255,255,255,.55);
-  font-size: 11px;
-}
-
-.elan-hero-dots {
-  display: flex;
+/* WARM BROWN PILL BUTTONS */
+.elan-btn-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-}
-
-.elan-hero-dots button {
-  width: 24px;
-  height: 3px;
-  padding: 0;
-  border: 0;
-  background: rgba(255,255,255,.3);
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--elan-font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.95rem 2.2rem;
+  border-radius: 9999px;
+  transition: var(--elan-transition);
   cursor: pointer;
-  transition: .35s ease;
+  white-space: nowrap;
 }
 
-.elan-hero-dots button.active {
-  width: 48px;
-  background: var(--gold);
+.elan-btn-pill--primary {
+  background-color: var(--elan-warm-brown);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 20px rgba(139, 90, 43, 0.35);
 }
 
-.elan-hero-arrows {
-  display: flex;
-  gap: 9px;
+.elan-btn-pill--primary:hover {
+  background-color: var(--elan-warm-brown-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(139, 90, 43, 0.45);
 }
 
-.elan-hero-arrows button,
-.elan-rail-controls button {
-  width: 43px;
-  height: 43px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(212,175,55,.42);
-  border-radius: 50%;
-  color: var(--gold-light);
-  background: rgba(0,0,0,.25);
-  cursor: pointer;
-  transition: .3s ease;
+.elan-btn-pill--secondary {
+  background-color: rgba(247, 244, 238, 0.12);
+  color: var(--elan-text-light);
+  border: 1px solid rgba(247, 244, 238, 0.35);
+  backdrop-filter: blur(8px);
 }
 
-.elan-hero-arrows button:hover,
-.elan-rail-controls button:hover:not(:disabled) {
-  color: #080808;
-  background: var(--gold);
+.elan-btn-pill--secondary:hover {
+  background-color: rgba(247, 244, 238, 0.25);
+  border-color: var(--elan-gold);
+  color: #ffffff;
   transform: translateY(-2px);
 }
 
-.elan-rail-controls button:disabled {
-  opacity: .25;
-  cursor: not-allowed;
-}
-
-.elan-hero-side-label {
-  position: absolute;
-  z-index: 6;
-  right: 25px;
-  top: 50%;
-  writing-mode: vertical-rl;
-  color: rgba(255,255,255,.48);
-  font-size: 8px;
-  letter-spacing: 3px;
-  transform: translateY(-50%);
-}
-
-.elan-hero-empty {
-  min-height: 620px;
-}
-
-.elan-hero-empty-content {
-  width: min(1380px, calc(100% - 90px));
-  margin: auto;
-}
-
-.elan-hero-empty h1 {
-  margin: 25px 0;
-  font-family: var(--serif);
-  font-size: clamp(55px, 7vw, 100px);
-  font-weight: 400;
-}
-
-.elan-hero-empty h1 em {
-  color: var(--gold);
-}
-
-.elan-hero-empty p {
-  margin-bottom: 25px;
-  color: #bbb;
-}
-
-/* =========================================================
-   TRUST STRIP
-========================================================= */
-
-.elan-trust-strip {
-  min-height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 15px 25px;
-  color: var(--gold-light);
-  background: #10100f;
-  border-top: 1px solid rgba(212,175,55,.17);
-  border-bottom: 1px solid rgba(212,175,55,.17);
-}
-
-.elan-trust-strip span {
-  font-family: var(--serif);
-  font-size: 17px;
-  letter-spacing: 3px;
-}
-
-.elan-trust-strip p {
-  margin: 0;
-  color: rgba(255,255,255,.6);
-  font-size: 8px;
-  letter-spacing: 2px;
-}
-
-.elan-trust-strip i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-}
-
-/* =========================================================
-   SECTION HEADINGS
-========================================================= */
-
-.elan-section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 25px;
-  margin-bottom: 42px;
-}
-
-.elan-section-heading h2 {
-  margin: 12px 0 0;
-  color: #fff;
-  font-family: var(--serif);
-  font-size: clamp(38px, 5vw, 63px);
-  font-weight: 400;
-  line-height: 1;
-}
-
-.elan-section-heading p {
-  margin: 13px 0 0;
-  color: #aaa49a;
-  font-family: var(--serif);
-  font-size: 19px;
-  font-style: italic;
-}
-
-.elan-section-heading.is-light h2 {
-  color: #111;
-}
-
-.elan-section-heading.is-light p {
-  color: #81765f;
-}
-
-.elan-text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding-bottom: 8px;
-  color: var(--gold-light) !important;
-  border-bottom: 1px solid var(--gold);
-  font-size: 9px;
-  letter-spacing: 1.7px;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: .3s ease;
-}
-
-.elan-section-heading.is-light .elan-text-link {
-  color: #171717 !important;
-}
-
-.elan-text-link:hover {
-  gap: 15px;
-}
-
-/* =========================================================
-   COLLECTION CARDS
-========================================================= */
-
-.elan-collection-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 19px;
-}
-
-.elan-collection-card {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  background: #111;
-  border: 1px solid rgba(212,175,55,.16);
-  transition: transform .45s ease, border-color .45s ease;
-}
-
-.elan-collection-card:hover {
-  transform: translateY(-7px);
-  border-color: rgba(212,175,55,.65);
-}
-
-.elan-collection-image-wrap {
-  position: relative;
-  aspect-ratio: 4 / 4.7;
-  overflow: hidden;
-  background: linear-gradient(145deg, #24221c, #0b0b0b);
-}
-
-.elan-collection-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .9s cubic-bezier(.2,.8,.2,1);
-}
-
-.elan-collection-card:hover .elan-collection-image {
-  transform: scale(1.08);
-}
-
-.elan-collection-abstract {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 50% 45%, rgba(212,175,55,.18), transparent 50%),
-    linear-gradient(145deg, #24221c, #0b0b0b);
-}
-
-.elan-collection-abstract span {
-  color: rgba(212,175,55,.5);
-  font-family: var(--serif);
-  font-size: 100px;
-}
-
-.elan-collection-index {
-  position: absolute;
-  top: 15px;
-  left: 16px;
-  color: var(--gold-light);
-  font-family: var(--serif);
-  font-size: 18px;
-}
-
-.elan-collection-arrow {
-  position: absolute;
-  right: 15px;
-  bottom: 15px;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  color: var(--gold-light);
-  border: 1px solid rgba(212,175,55,.55);
-  border-radius: 50%;
-  background: rgba(0,0,0,.45);
-  transition: .3s ease;
-}
-
-.elan-collection-card:hover .elan-collection-arrow {
-  color: #080808;
-  background: var(--gold);
-  transform: rotate(45deg);
-}
-
-.elan-collection-info {
-  padding: 19px 17px 22px;
-}
-
-.elan-collection-info h3 {
-  margin: 0;
-  color: #fff;
-  font-family: var(--serif);
-  font-size: 23px;
-  font-weight: 500;
-  line-height: 1.15;
-}
-
-.elan-collection-info p {
-  min-height: 35px;
-  margin: 9px 0 15px;
-  color: #9c978d;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.elan-collection-info > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--gold);
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-/* =========================================================
-   PRODUCT RAILS AND PRODUCT CARDS
-========================================================= */
-
-.elan-heading-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.elan-rail-controls {
-  display: flex;
-  gap: 9px;
-  padding-bottom: 5px;
-}
-
-.elan-rail-controls button {
-  color: #111;
-  background: transparent;
-  border-color: rgba(184,146,42,.4);
-}
-
-.elan-section-dark .elan-rail-controls button {
-  color: var(--gold-light);
-}
-
-.elan-product-rail {
-  display: flex;
-  gap: 22px;
-  overflow-x: auto;
-  padding: 4px 2px 18px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gold-dark) transparent;
-  -webkit-overflow-scrolling: touch;
-}
-
-.elan-product-slide {
-  flex: 0 0 clamp(235px, 23vw, 305px);
-  scroll-snap-align: start;
-}
-
-.elan-product-card {
-  height: 100%;
-  min-width: 0;
-}
-
-.elan-product-media {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: #ece9e1;
-}
-
-.elan-product-image-link {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.elan-product-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .8s cubic-bezier(.2,.8,.2,1);
-}
-
-.elan-product-card:hover .elan-product-image {
-  transform: scale(1.06);
-}
-
-.elan-image-fallback {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(145deg, #29251b, #0c0c0c);
-}
-
-.elan-image-fallback span {
-  color: rgba(212,175,55,.45);
-  font-family: var(--serif);
-  font-size: 35px;
-  letter-spacing: 8px;
-}
-
-.elan-product-tag,
-.elan-sale-tag {
-  position: absolute;
-  z-index: 2;
-  top: 13px;
-  left: 13px;
-  padding: 7px 10px;
-  color: #090909;
-  background: var(--gold-light);
-  font-size: 8px;
+.elan-btn-pill--gold {
+  background-color: var(--elan-gold);
+  color: var(--elan-bg-dark);
   font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
 }
 
-.elan-sale-tag {
-  top: 43px;
-  color: white;
-  background: #111;
+.elan-btn-pill--gold:hover {
+  background-color: var(--elan-gold-hover);
+  transform: translateY(-2px);
 }
 
-.elan-wishlist {
-  position: absolute;
-  z-index: 3;
-  top: 12px;
-  right: 12px;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  color: #171717;
-  background: rgba(255,255,255,.92);
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: .3s ease;
-}
-
-.elan-wishlist:hover,
-.elan-wishlist.active {
-  color: #b28c27;
-  transform: scale(1.08);
-}
-
-.elan-add-bag {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  min-height: 48px;
+/* ==========================================================================
+   CINEMATIC HERO SECTION
+   ========================================================================== */
+.elan-hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 720px;
+  background-color: #000000;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: white;
-  background: rgba(8,8,8,.94);
-  border: 0;
-  border-top: 1px solid var(--gold);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.7px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transform: translateY(102%);
-  transition: transform .35s ease, background .3s ease;
 }
 
-.elan-product-card:hover .elan-add-bag,
-.elan-add-bag:focus-visible {
+.elan-hero__video-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.elan-hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+}
+
+/* DIRECTIONAL GRADIENT OVERLAY ONLY (PRESERVES VIDEO SHARPNESS) */
+.elan-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.48) 42%,
+    rgba(0, 0, 0, 0.15) 75%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* OPENING EMBLEM */
+.elan-hero__opening-badge {
+  position: absolute;
+  top: 105px;
+  left: 2rem;
+  z-index: 10;
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  color: var(--elan-gold);
+  text-transform: uppercase;
+  animation: elanFadeIn 0.8s ease-out;
+}
+
+/* LEFT-ALIGNED CONTENT STAGE */
+.elan-hero__content-container {
+  position: relative;
+  z-index: 10;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  width: 100%;
+  padding-top: 5rem;
+}
+
+.elan-hero__scene-card {
+  max-width: 620px;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.elan-hero__scene-card--visible {
+  opacity: 1;
   transform: translateY(0);
 }
 
-.elan-add-bag:hover {
-  color: #090909;
-  background: var(--gold);
+.elan-hero__scene-card--fading {
+  opacity: 0.2;
+  transform: translateY(6px);
 }
 
-.elan-add-bag:disabled {
-  opacity: .7;
-  cursor: wait;
+.elan-hero__eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.26em;
+  font-weight: 700;
+  color: var(--elan-gold);
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
 }
 
-.elan-product-info {
-  padding: 15px 1px 8px;
+.elan-hero__heading {
+  font-family: var(--elan-font-heading);
+  font-size: 3.8rem;
+  line-height: 1.08;
+  font-weight: 400;
+  color: var(--elan-text-light);
+  letter-spacing: 0.02em;
+  margin: 0 0 1.25rem 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 
-.elan-product-info h3 {
-  margin: 0;
-  color: inherit;
-  font-family: var(--serif);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.2;
-  transition: color .25s ease;
+.elan-hero__subtext {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--elan-text-muted-light);
+  margin-bottom: 2rem;
+  max-width: 520px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
 
-.elan-product-info a:hover h3 {
-  color: var(--gold-dark);
-}
-
-.elan-product-prices {
+.elan-hero__actions {
   display: flex;
   align-items: center;
+  gap: 1.25rem;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 9px;
-  font-size: 13px;
 }
 
-.elan-product-prices strong {
-  color: var(--gold-dark);
-  font-weight: 700;
-}
-
-.elan-product-prices span {
-  color: inherit;
-  font-weight: 600;
-}
-
-.elan-product-prices .old-price {
-  color: #999;
-  font-size: 11px;
-  font-weight: 400;
-  text-decoration: line-through;
-}
-
-.elan-product-sizes {
-  margin: 9px 0 0;
-  color: #8d887f;
-  font-size: 10px;
-  letter-spacing: .5px;
-}
-
-.elan-section-dark .elan-product-info h3,
-.elan-section-dark .elan-product-prices span {
-  color: #fff;
-}
-
-/* =========================================================
-   FRAGRANCE EDITORIAL
-========================================================= */
-
-.elan-fragrance-section {
-  position: relative;
-  padding: 105px 0;
-  overflow: hidden;
-  color: white;
-  background:
-    radial-gradient(ellipse at 85% 45%, rgba(212,175,55,.14), transparent 42%),
-    linear-gradient(120deg, #0a0a09, #17140e 52%, #080808);
-}
-
-.elan-fragrance-section .elan-container {
-  position: relative;
-  z-index: 1;
-}
-
-.elan-fragrance-orb {
-  position: absolute;
-  top: 5%;
-  right: 12%;
-  width: 480px;
-  height: 480px;
-  border-radius: 50%;
-  border: 1px solid rgba(212,175,55,.12);
-  box-shadow: 0 0 90px rgba(212,175,55,.07), inset 0 0 80px rgba(212,175,55,.04);
-  animation: elanOrb 14s linear infinite;
-}
-
-@keyframes elanOrb {
-  to { transform: rotate(360deg); }
-}
-
-.elan-fragrance-intro {
-  max-width: 570px;
-  margin-bottom: 45px;
-}
-
-.elan-fragrance-intro h2 {
-  margin: 15px 0;
-  color: white;
-  font-family: var(--serif);
-  font-size: clamp(48px, 6vw, 76px);
-  font-weight: 400;
-  line-height: .95;
-}
-
-.elan-fragrance-intro h2 em {
-  color: var(--gold-light);
-}
-
-.elan-fragrance-intro p {
-  max-width: 410px;
-  margin: 20px 0 25px;
-  color: rgba(255,255,255,.68);
-  font-size: 12px;
-  line-height: 1.9;
-}
-
-.elan-fragrance-products {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 23px;
-}
-
-.elan-fragrance-products .elan-product-media {
-  background: #1b1913;
-}
-
-.elan-fragrance-products .elan-product-info h3 {
-  color: #fff;
-}
-
-.elan-fragrance-products .elan-product-prices span {
-  color: #fff;
-}
-
-/* =========================================================
-   MANIFESTO
-========================================================= */
-
-.elan-manifesto {
-  position: relative;
-  min-height: 490px;
-  display: grid;
-  place-items: center;
-  padding: 90px 25px;
-  text-align: center;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at center, rgba(212,175,55,.12), transparent 60%),
-    linear-gradient(135deg, #12110e, #080808);
-  border-top: 1px solid rgba(212,175,55,.16);
-  border-bottom: 1px solid rgba(212,175,55,.16);
-}
-
-.elan-manifesto::before,
-.elan-manifesto::after {
-  content: "";
-  position: absolute;
-  width: 250px;
-  height: 250px;
-  border: 1px solid rgba(212,175,55,.13);
-  transform: rotate(45deg);
-}
-
-.elan-manifesto::before {
-  left: -180px;
-  top: -100px;
-}
-
-.elan-manifesto::after {
-  right: -180px;
-  bottom: -100px;
-}
-
-.elan-manifesto-inner {
-  position: relative;
-  z-index: 1;
-  max-width: 680px;
-}
-
-.elan-manifesto h2 {
-  margin: 17px 0;
-  color: #fff;
-  font-family: var(--serif);
-  font-size: clamp(58px, 8vw, 95px);
-  font-weight: 400;
-  line-height: .9;
-}
-
-.elan-manifesto h2 em {
-  color: var(--gold-light);
-}
-
-.elan-manifesto p {
-  max-width: 490px;
-  margin: 20px auto 28px;
-  color: rgba(255,255,255,.65);
-  font-size: 12px;
-  line-height: 1.9;
-}
-
-/* =========================================================
-   REVIEWS
-========================================================= */
-
-.elan-review-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.elan-review-card {
-  height: 100%;
-  padding: 29px;
-  background: #fff;
-  border: 1px solid rgba(0,0,0,.08);
-  box-shadow: 0 12px 35px rgba(0,0,0,.035);
-}
-
-.elan-review-stars {
+/* CLOSING TAG */
+.elan-hero__closing-tag {
+  margin-top: 1.75rem;
   display: flex;
-  gap: 4px;
-  color: var(--gold-dark);
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.9rem;
+  color: var(--elan-gold);
+  letter-spacing: 0.12em;
 }
 
-.elan-review-card h3 {
-  margin: 17px 0 0;
-  font-family: var(--serif);
-  font-size: 22px;
+.elan-hero__closing-link {
+  color: var(--elan-text-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* STEPPERS & AUDIO CONTROLS */
+.elan-hero__controls {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 2rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.elan-hero__steppers {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  padding: 0.35rem 0.65rem;
+  backdrop-filter: blur(8px);
+}
+
+.elan-hero__step-dot {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  transition: var(--elan-transition);
+}
+
+.elan-step-number {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
   font-weight: 600;
+  color: rgba(247, 244, 238, 0.5);
 }
 
-.elan-review-card > p {
-  min-height: 90px;
-  margin: 17px 0 24px;
-  color: #625f58;
-  font-family: var(--serif);
-  font-size: 18px;
-  font-style: italic;
-  line-height: 1.55;
+.elan-hero__step-dot.is-active {
+  background-color: var(--elan-warm-brown);
 }
 
-.elan-review-author {
+.elan-hero__step-dot.is-active .elan-step-number {
+  color: #ffffff;
+}
+
+.elan-hero__audio-btn {
+  background-color: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--elan-text-light);
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--elan-transition);
+  backdrop-filter: blur(8px);
+}
+
+.elan-hero__audio-btn:hover {
+  border-color: var(--elan-gold);
+  color: var(--elan-gold);
+}
+
+/* SCROLL INDICATOR */
+.elan-hero__scroll-indicator {
+  position: absolute;
+  bottom: 2.5rem;
+  right: 2rem;
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding-top: 15px;
-  border-top: 1px solid #e9e5dc;
-}
-
-.elan-review-author strong {
-  color: #171717;
-  font-size: 11px;
-  letter-spacing: .5px;
-}
-
-.elan-review-author span {
-  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: #8c702c;
-  font-size: 9px;
-  letter-spacing: .8px;
-  text-transform: uppercase;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: var(--elan-text-light);
 }
 
-/* =========================================================
-   NEWSLETTER
-========================================================= */
-
-.elan-newsletter {
-  padding: 95px 0;
-  color: white;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.12), transparent 60%),
-    #0b0b0b;
-  border-top: 1px solid rgba(212,175,55,.16);
+.elan-hero__scroll-indicator span {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  font-weight: 600;
+  color: var(--elan-gold);
 }
 
-.elan-newsletter-inner {
-  max-width: 700px;
-  text-align: center;
+.elan-scroll-line {
+  width: 1px;
+  height: 34px;
+  background-color: rgba(255, 255, 255, 0.25);
+  position: relative;
+  overflow: hidden;
 }
 
-.elan-newsletter h2 {
-  margin: 12px 0;
-  color: white;
-  font-family: var(--serif);
-  font-size: clamp(42px, 6vw, 65px);
+.elan-scroll-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background-color: var(--elan-gold);
+  animation: elanScrollDrop 1.8s infinite ease-in-out;
+}
+
+@keyframes elanScrollDrop {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
+/* ==========================================================================
+   SECTION 1: CATEGORY COLLECTION (8 EDITORIAL CARDS)
+   ========================================================================== */
+.elan-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.75rem;
+}
+
+.elan-category-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid var(--elan-border-light);
+  text-decoration: none;
+  color: var(--elan-text-dark);
+  transition: var(--elan-transition);
+  overflow: hidden;
+  height: 100%;
+}
+
+.elan-category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+  border-color: var(--elan-gold);
+}
+
+.elan-category-card__image-box {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: #f0ede6;
+}
+
+.elan-category-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.elan-category-card:hover .elan-category-card__image {
+  transform: scale(1.06);
+}
+
+.elan-category-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 60%);
+  opacity: 0.4;
+  transition: opacity 0.3s ease;
+}
+
+.elan-category-card:hover .elan-category-card__overlay {
+  opacity: 0.6;
+}
+
+.elan-category-card__body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.elan-category-card__num {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  color: var(--elan-warm-brown);
+  margin-bottom: 0.4rem;
+}
+
+.elan-category-card__title {
+  font-family: var(--elan-font-heading);
+  font-size: 1.35rem;
+  margin: 0 0 0.5rem 0;
   font-weight: 400;
 }
 
-.elan-newsletter-inner > p {
-  margin: 0 0 27px;
-  color: #aaa49a;
-  font-family: var(--serif);
-  font-size: 19px;
-  font-style: italic;
-}
-
-.elan-newsletter form {
-  display: flex;
-  max-width: 560px;
-  margin: 0 auto;
-  border-bottom: 1px solid rgba(212,175,55,.6);
-}
-
-.elan-newsletter input {
+.elan-category-card__text {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--elan-text-muted-dark);
+  margin: 0 0 1.25rem 0;
   flex: 1;
-  min-width: 0;
-  height: 55px;
-  padding: 0 15px;
-  color: white;
-  background: transparent;
-  border: 0;
-  outline: none;
-  font-size: 12px;
 }
 
-.elan-newsletter input::placeholder {
-  color: #777;
-}
-
-.elan-newsletter form button {
-  display: inline-flex;
+.elan-category-card__cta {
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+  color: var(--elan-warm-brown);
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 18px;
-  color: var(--gold-light);
-  background: transparent;
-  border: 0;
+  gap: 0.35rem;
+  transition: gap 0.2s ease;
+}
+
+.elan-category-card:hover .elan-category-card__cta {
+  gap: 0.6rem;
+}
+
+/* ==========================================================================
+   SECTION 2: NEW ARRIVALS (REAL PRODUCTS)
+   ========================================================================== */
+.elan-product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+
+.elan-product-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.elan-product-card__media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  background-color: #ebe7de;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.elan-product-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.elan-product-card:hover .elan-product-card__img {
+  transform: scale(1.05);
+}
+
+.elan-product-card__wishlist {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: none;
   cursor: pointer;
-  font-size: 9px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--elan-text-dark);
+  transition: var(--elan-transition);
+  backdrop-filter: blur(4px);
+  z-index: 5;
+}
+
+.elan-product-card__wishlist:hover,
+.elan-product-card__wishlist.is-saved {
+  color: #e02424;
+  background-color: #ffffff;
+}
+
+.elan-product-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  background-color: var(--elan-warm-brown);
+  color: #ffffff;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  z-index: 5;
+}
+
+.elan-product-badge--sale {
+  background-color: #111111;
+}
+
+.elan-product-card__details {
+  display: flex;
+  flex-direction: column;
+}
+
+.elan-product-card__category {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
   font-weight: 600;
-  letter-spacing: 1.5px;
+  color: var(--elan-warm-brown);
   text-transform: uppercase;
+  margin-bottom: 0.25rem;
 }
 
-.elan-newsletter form button:hover {
-  color: white;
+.elan-product-card__name {
+  font-family: var(--elan-font-heading);
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 400;
 }
 
-.elan-newsletter form button:disabled {
-  opacity: .55;
-  cursor: wait;
+.elan-product-card__name a {
+  text-decoration: none;
+  color: var(--elan-text-dark);
+  transition: color 0.2s ease;
 }
 
-.elan-newsletter-message {
-  margin-top: 17px !important;
-  color: var(--gold-light) !important;
-  font-family: var(--sans) !important;
-  font-size: 11px !important;
-  font-style: normal !important;
+.elan-product-card__name a:hover {
+  color: var(--elan-warm-brown);
 }
 
-/* =========================================================
-   REVEAL ANIMATION
-========================================================= */
+.elan-product-card__pricing {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.95rem;
+}
 
+.elan-product-card__current-price {
+  font-weight: 700;
+  color: var(--elan-text-dark);
+}
+
+.elan-product-card__original-price {
+  color: #888888;
+  text-decoration: line-through;
+  font-size: 0.88rem;
+}
+
+/* ==========================================================================
+   SECTION 3 & 4: EDITORIAL SPLIT SECTIONS (MENSWEAR & SHIRTS)
+   ========================================================================== */
+.elan-editorial-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.5rem;
+  align-items: center;
+}
+
+.elan-editorial-split--reversed {
+  direction: ltr;
+}
+
+.elan-editorial-split__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: #ebe7de;
+}
+
+.elan-editorial-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.elan-editorial-badge {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  background-color: rgba(12, 12, 12, 0.85);
+  color: var(--elan-gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  backdrop-filter: blur(8px);
+}
+
+.elan-editorial-lead {
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--elan-warm-brown);
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.elan-editorial-text {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--elan-text-muted-dark);
+  margin-bottom: 2rem;
+}
+
+.elan-editorial-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  border-top: 1px solid var(--elan-border-light);
+  padding-top: 1.5rem;
+}
+
+.elan-feature-item {
+  display: flex;
+  gap: 1rem;
+}
+
+.elan-feature-num {
+  font-family: var(--elan-font-heading);
+  font-size: 1.4rem;
+  color: var(--elan-gold);
+}
+
+.elan-feature-item h4 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+}
+
+.elan-feature-item p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--elan-text-muted-dark);
+  margin: 0;
+}
+
+/* ==========================================================================
+   SECTION 5: LUXURY FRAGRANCE SHOWCASE (CINEMATIC DARK VITRINE)
+   ========================================================================== */
+.elan-section--fragrance {
+  background-color: #070707;
+  color: var(--elan-text-light);
+}
+
+.elan-fragrance-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+}
+
+.elan-fragrance-card {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(197, 168, 128, 0.18);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  transition: var(--elan-transition);
+}
+
+.elan-fragrance-card:hover {
+  border-color: var(--elan-gold);
+  transform: translateY(-4px);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.elan-fragrance-card__image-box {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+
+.elan-fragrance-card__image {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  transition: transform 0.5s ease;
+}
+
+.elan-fragrance-card:hover .elan-fragrance-card__image {
+  transform: scale(1.08);
+}
+
+.elan-fragrance-card__badge {
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--elan-gold);
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+  display: block;
+}
+
+.elan-fragrance-card__title {
+  font-family: var(--elan-font-heading);
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 400;
+}
+
+.elan-fragrance-card__title a {
+  text-decoration: none;
+  color: var(--elan-text-light);
+  transition: color 0.2s ease;
+}
+
+.elan-fragrance-card__title a:hover {
+  color: var(--elan-gold);
+}
+
+.elan-fragrance-card__price {
+  font-weight: 700;
+  color: var(--elan-gold);
+  font-size: 1rem;
+}
+
+.elan-fragrance-cta-row {
+  display: flex;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   SECTION 6: EXCLUSIVE COLLECTIONS
+   ========================================================================== */
+.elan-exclusive-banner {
+  position: relative;
+  min-height: 520px;
+  background-color: #000000;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.elan-exclusive-banner__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.elan-exclusive-banner__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.elan-exclusive-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+}
+
+.elan-exclusive-banner__content {
+  position: relative;
+  z-index: 5;
+  padding: 4rem;
+  max-width: 640px;
+}
+
+.elan-exclusive-lead {
+  font-size: 1.2rem;
+  color: var(--elan-gold);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.elan-exclusive-text {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--elan-text-muted-light);
+  margin-bottom: 2rem;
+}
+
+/* ==========================================================================
+   SECTION 7: BRAND STORY
+   ========================================================================== */
+.elan-story-card {
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.elan-story-divider {
+  width: 60px;
+  height: 1px;
+  background-color: var(--elan-warm-brown);
+  margin: 1.5rem auto 2rem auto;
+}
+
+.elan-story-quote {
+  font-family: var(--elan-font-heading);
+  font-size: 1.85rem;
+  line-height: 1.5;
+  color: var(--elan-text-dark);
+  font-style: italic;
+  margin-bottom: 2rem;
+}
+
+.elan-story-signature {
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  font-weight: 700;
+  color: var(--elan-warm-brown);
+}
+
+/* ==========================================================================
+   SECTION 8: FINAL CTA
+   ========================================================================== */
+.elan-section--final-cta {
+  background-color: #0d0d0d;
+  padding: 6rem 0;
+}
+
+.elan-final-cta-btn-wrap {
+  margin-top: 2.25rem;
+}
+
+/* ==========================================================================
+   SECTION 9: LUXURY FOOTER
+   ========================================================================== */
+.elan-footer {
+  background-color: #050505;
+  color: var(--elan-text-muted-light);
+  padding: 5rem 0 2.5rem 0;
+  border-top: 1px solid rgba(197, 168, 128, 0.15);
+}
+
+.elan-footer__top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3.5rem;
+  margin-bottom: 4rem;
+}
+
+.elan-footer__brand-col {
+  padding-right: 2rem;
+}
+
+.elan-footer__tagline {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  margin-top: 1rem;
+  color: rgba(247, 244, 238, 0.65);
+  max-width: 320px;
+}
+
+.elan-footer__title {
+  font-family: var(--elan-font-heading);
+  font-size: 1.15rem;
+  color: var(--elan-gold);
+  letter-spacing: 0.1em;
+  margin: 0 0 1.25rem 0;
+  font-weight: 400;
+}
+
+.elan-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.elan-footer__list a {
+  color: rgba(247, 244, 238, 0.7);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: color 0.2s ease;
+}
+
+.elan-footer__list a:hover {
+  color: var(--elan-gold);
+}
+
+.elan-footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  color: rgba(247, 244, 238, 0.45);
+}
+
+.elan-footer__notes {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--elan-gold);
+}
+
+/* ==========================================================================
+   SCROLL REVEAL ANIMATIONS
+   ========================================================================== */
 .elan-reveal {
   opacity: 0;
-  transform: translateY(25px);
-  transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1);
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .elan-reveal.is-visible {
@@ -1197,349 +1029,83 @@
   transform: translateY(0);
 }
 
-.elan-loading-indicator {
-  padding: 18px;
-  color: #b8a36c;
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 1px;
+@keyframes elanFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* =========================================================
-   RESPONSIVE TABLET
-========================================================= */
-
-@media (max-width: 1050px) {
-  .elan-container {
-    width: calc(100% - 54px);
+/* ==========================================================================
+   RESPONSIVE LAYOUTS
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .elan-category-grid,
+  .elan-product-grid,
+  .elan-fragrance-showcase-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .elan-hero {
-    min-height: 690px;
-  }
-
-  .elan-hero-product {
-    right: 1%;
-    width: 48vw;
-    height: 570px;
-  }
-
-  .elan-hero h1 {
-    font-size: clamp(54px, 7vw, 78px);
-  }
-
-  .elan-collection-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .elan-fragrance-products {
-    gap: 15px;
-  }
-
-  .elan-hero-bottom {
-    width: calc(100% - 54px);
+  .elan-hero__heading {
+    font-size: 3.2rem;
   }
 }
 
-/* =========================================================
-   RESPONSIVE MOBILE
-========================================================= */
-
-@media (max-width: 700px) {
-  .elan-container {
-    width: calc(100% - 36px);
+@media (max-width: 900px) {
+  .elan-editorial-split {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
   }
 
-  .elan-section {
-    padding: 70px 0;
+  .elan-footer__top {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .elan-exclusive-banner__content {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .elan-heading--large {
+    font-size: 2.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .elan-category-grid,
+  .elan-product-grid,
+  .elan-fragrance-showcase-grid {
+    grid-template-columns: 1fr;
   }
 
   .elan-hero {
-    min-height: 760px;
-    min-height: 90svh;
-    align-items: flex-end;
+    height: 100svh;
   }
 
-  .elan-hero-stage {
-    height: 54%;
-    top: 0;
-    bottom: auto;
+  .elan-hero__heading {
+    font-size: 2.4rem;
   }
 
-  .elan-hero-product {
-    top: 48%;
-    right: 7%;
-    width: 66%;
-    height: 90%;
+  .elan-hero__subtext {
+    font-size: 0.98rem;
   }
 
-  .elan-hero-product-active {
-    transform: translateY(-50%) rotateY(-5deg) scale(1);
+  .elan-hero__controls {
+    bottom: 1.5rem;
+    left: 1rem;
+    right: 1rem;
+    justify-content: space-between;
   }
 
-  .elan-hero-product-next {
-    transform: translateY(-48%) translateX(28%) rotateY(-20deg) scale(.78);
-  }
-
-  .elan-hero-product-previous {
-    transform: translateY(-52%) translateX(-22%) rotateY(20deg) scale(.7);
-  }
-
-  .elan-hero-shade {
-    background:
-      linear-gradient(0deg, #080808 0%, rgba(8,8,8,.97) 35%, rgba(8,8,8,.2) 76%, rgba(8,8,8,.1) 100%),
-      linear-gradient(90deg, rgba(8,8,8,.3), transparent);
-  }
-
-  .elan-hero-content {
-    padding-top: 320px;
-    padding-bottom: 110px;
-  }
-
-  .elan-hero-copy {
-    max-width: 100%;
-  }
-
-  .elan-hero h1 {
-    font-size: clamp(45px, 12vw, 66px);
-    letter-spacing: -1px;
-  }
-
-  .elan-hero-description {
-    max-width: 360px;
-    margin-top: 17px;
-    font-size: 11px;
-  }
-
-  .elan-hero-featured {
-    margin-top: 17px;
-  }
-
-  .elan-hero-featured strong {
-    font-size: 19px;
-  }
-
-  .elan-hero-actions {
-    gap: 9px;
-    margin-top: 22px;
-  }
-
-  .elan-gold-button,
-  .elan-outline-button {
-    min-height: 44px;
-    padding: 0 13px;
-    font-size: 8px;
-    letter-spacing: 1px;
-  }
-
-  .elan-hero-bottom {
-    bottom: 17px;
-    width: calc(100% - 36px);
-  }
-
-  .elan-hero-counter strong {
-    font-size: 21px;
-  }
-
-  .elan-hero-arrows button {
-    width: 36px;
-    height: 36px;
-  }
-
-  .elan-hero-side-label {
+  .elan-hero__scroll-indicator {
     display: none;
   }
 
-  .elan-trust-strip {
-    gap: 11px;
-    min-height: 57px;
-    padding: 12px;
-  }
-
-  .elan-trust-strip span {
-    font-size: 13px;
-  }
-
-  .elan-trust-strip p {
-    max-width: 150px;
-    font-size: 7px;
-    line-height: 1.5;
-    text-align: center;
-  }
-
-  .elan-section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 27px;
-  }
-
-  .elan-section-heading h2 {
-    font-size: 42px;
-  }
-
-  .elan-section-heading p {
-    font-size: 17px;
-  }
-
-  .elan-heading-row {
-    align-items: flex-end;
-  }
-
-  .elan-heading-row .elan-section-heading {
-    flex: 1;
-  }
-
-  .elan-rail-controls {
-    gap: 5px;
-  }
-
-  .elan-rail-controls button {
-    width: 34px;
-    height: 34px;
-  }
-
-  .elan-collection-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .elan-collection-image-wrap {
-    aspect-ratio: 4 / 5;
-  }
-
-  .elan-collection-info {
-    padding: 13px 12px 16px;
-  }
-
-  .elan-collection-info h3 {
-    font-size: 19px;
-  }
-
-  .elan-collection-info p {
-    min-height: 0;
-    font-size: 10px;
-  }
-
-  .elan-collection-info > span {
-    font-size: 8px;
-    letter-spacing: 1px;
-  }
-
-  .elan-product-rail {
-    gap: 14px;
-    margin-right: -18px;
-    padding-right: 18px;
-  }
-
-  .elan-product-slide {
-    flex-basis: min(72vw, 270px);
-  }
-
-  .elan-product-info h3 {
-    font-size: 20px;
-  }
-
-  .elan-add-bag {
-    min-height: 42px;
-    transform: translateY(0);
-    font-size: 8px;
-  }
-
-  .elan-fragrance-section {
-    padding: 75px 0;
-  }
-
-  .elan-fragrance-intro h2 {
-    font-size: 55px;
-  }
-
-  .elan-fragrance-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 17px 12px;
-  }
-
-  .elan-fragrance-products .elan-product-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    width: 75%;
-    justify-self: center;
-  }
-
-  .elan-review-grid {
+  .elan-footer__top {
     grid-template-columns: 1fr;
-    gap: 13px;
   }
 
-  .elan-review-card {
-    padding: 23px;
-  }
-
-  .elan-review-card > p {
-    min-height: 0;
-  }
-
-  .elan-newsletter {
-    padding: 75px 0;
-  }
-
-  .elan-newsletter form {
+  .elan-footer__bottom {
     flex-direction: column;
-    border: 0;
-  }
-
-  .elan-newsletter input {
-    border-bottom: 1px solid rgba(212,175,55,.55);
-  }
-
-  .elan-newsletter form button {
-    min-height: 48px;
-    justify-content: center;
-    margin-top: 12px;
-    color: #080808;
-    background: var(--gold);
-  }
-
-  .elan-manifesto {
-    min-height: 410px;
-    padding: 70px 20px;
-  }
-}
-
-@media (max-width: 390px) {
-  .elan-hero {
-    min-height: 730px;
-  }
-
-  .elan-hero-content {
-    padding-top: 295px;
-  }
-
-  .elan-hero h1 {
-    font-size: 43px;
-  }
-
-  .elan-collection-grid {
-    gap: 9px;
-  }
-
-  .elan-collection-info h3 {
-    font-size: 17px;
-  }
-
-  .elan-hero-actions {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-/* Respect reduced motion settings */
-@media (prefers-reduced-motion: reduce) {
-  .elan-home *,
-  .elan-home *::before,
-  .elan-home *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    gap: 1rem;
+    text-align: center;
   }
 }

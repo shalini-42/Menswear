@@ -9,7 +9,6 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("access_token");
 
-  // Attach token only when one exists.
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   } else {
@@ -18,5 +17,8 @@ api.interceptors.request.use((config) => {
 
   return config;
 });
+
+// Preserve default export and provide named exports.
+export { api as publicApi, api as customerApi };
 
 export default api;

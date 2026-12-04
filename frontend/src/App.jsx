@@ -24,7 +24,6 @@ import AdminProducts from "./pages/admin/AdminProducts";
 import ProductDetails from "./pages/customer/ProductDetails";
 import Shop from "./pages/customer/Shop";
 import Cart from "./pages/customer/Cart";
-import CustomerNavbar from "./components/CustomerNavbar";
 import Checkout from "./pages/customer/Checkout";
 import MyOrders from "./pages/customer/MyOrders";
 import Profile from "./pages/customer/Profile";
@@ -33,38 +32,13 @@ import AdminOrders from "./pages/admin/AdminOrders";
 import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminReviews from "./pages/admin/AdminReviews";
 import Wishlist from "./pages/customer/Wishlist";
+import CustomerNavbar from "./components/CustomerNavbar";
 
 
 // ===============================
 // STORE FOOTER
 // ===============================
 
-function Footer() {
-  return (
-    <footer className="store-footer">
-
-      <div>
-        <Link to="/" className="brand-logo">
-          ÉLAN<span>.</span>
-        </Link>
-
-        <p>THE ART OF MODERN MENSWEAR.</p>
-      </div>
-
-      <div className="footer-links">
-        <Link to="/shop">Shop</Link>
-        <Link to="/profile">My account</Link>
-        <Link to="/admin/login">Admin</Link>
-      </div>
-
-      <span className="footer-copy">
-        © {new Date().getFullYear()} ÉLAN MENSWEAR.
-        ALL RIGHTS RESERVED.
-      </span>
-
-    </footer>
-  );
-}
 
 // ===============================
 // STORE LAYOUT
@@ -77,7 +51,6 @@ function StoreLayout({ children }) {
 
       {children}
 
-      <Footer />
     </>
   );
 }
